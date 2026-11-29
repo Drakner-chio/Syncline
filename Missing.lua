@@ -171,7 +171,7 @@ function M:OnMessage(who, f)
     end
     others[who] = { count = tonumber(f[3]) or #ids, ids = ids, fresh = fresh }
     -- the leader hears once about a quest someone didn't accept
-    if ns.db and ns.db.missingQuests and UnitIsGroupLeader and UnitIsGroupLeader("player") then
+    if ns.db and ns.db.missingQuests and ns.Yes(UnitIsGroupLeader, "player") then
         for q in pairs(fresh) do
             local key = who .. ":" .. q
             if not toldOthers[key] then

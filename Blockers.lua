@@ -175,7 +175,7 @@ function B:Text(r)
     local name = r.quest and (ns.QuestName and ns.QuestName(r.quest) or ("#" .. r.quest))
     if r.code == "prereq" then
         return r.step and L.BLOCK_PREREQ_AT:format(name, r.step) or L.BLOCK_PREREQ:format(name)
-    elseif r.code == "level" then return L.BLOCK_LEVEL:format(r.arg, UnitLevel("player"))
+    elseif r.code == "level" then return L.BLOCK_LEVEL:format(r.arg, Num(UnitLevel("player")))
     elseif r.code == "over" then return L.BLOCK_OVER:format(r.arg)
     elseif r.code == "grey" then return L.BLOCK_GREY:format(name)
     elseif r.code == "already" then return L.BLOCK_ALREADY:format(name)

@@ -922,6 +922,20 @@ do
     P.Quests, P.Get = quests, get
 end
 
+-- secret yes/no answers from the game are never tested
+do
+    local SECRET = setmetatable({}, { __tostring = function() return "<secret boolean>" end })
+    local old = issecretvalue
+    issecretvalue = function(v) return v == SECRET end
+    local afk = UnitIsAFK
+    UnitIsAFK = function() return SECRET end
+    check(ns.Yes(UnitIsAFK, "player") == false, "secret AFK counts as no")
+    check(pcall(ns.Slack.Tick, ns.Slack, ns.Snapshot()), "slack meter ticks with a secret AFK flag")
+    check(ns.Yes(function() return true end) == true and ns.Yes(nil) == false
+        and ns.Yes(function() error("x") end) == false, "plain answers still count")
+    UnitIsAFK, issecretvalue = afk, old
+end
+
 -- popups open where there is room
 do
     local T = ns.Theme

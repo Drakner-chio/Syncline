@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.17.3
+- Lua-Fehler im Bummel-Meter behoben („attempt to perform boolean test on a secret boolean value“, Slack.lua:50): WoW Forever gibt den AFK-Status manchmal als geschützten Wert zurück. Ebenso abgesichert: Reichweite beim Gruppenschritt, „bin ich Leiter?“ und „bin das ich?“.
+
 ## 0.17.2
 - Lange Questnamen schneiden den Fortschritt nicht mehr ab: Passt er nicht neben den Namen, steht er in einer eigenen Zeile darunter. In der Leiste am RestedXP-Fenster und in der Karte „Questfortschritt“ im Gruppenfenster. Kurze Quests bleiben einzeilig.
 

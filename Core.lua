@@ -129,6 +129,16 @@ local function Plain(v)
     if issecretvalue and issecretvalue(v) then return nil end
     return v
 end
+ns.Plain = Plain
+
+-- a yes/no from the game that may come back secret: true only when it is
+-- a plain true, so a secret answer never gets tested (that's an error)
+local function Yes(f, ...)
+    if not f then return false end
+    local ok, v = pcall(f, ...)
+    return ok and Plain(v) == true
+end
+ns.Yes = Yes
 
 local function Bare(name)
     name = Plain(name)
@@ -150,7 +160,7 @@ local function GroupChannel()
     if IsInGroup() then return "PARTY" end
 end
 
-local function IsLeader() return GroupChannel() ~= nil and UnitIsGroupLeader("player") end
+local function IsLeader() return GroupChannel() ~= nil and Yes(UnitIsGroupLeader, "player") end
 
 local function GroupUnits()
     local units = {}
@@ -1286,7 +1296,7 @@ function ns.Snapshot()
     snap.myStep, snap.myTotal = MyStep()
     snap.inTarget = target and Same(Mine(), target) or false
     for _, m in ipairs(GroupMembers()) do
-        local me = UnitIsUnit(m.unit, "player")
+        local me = m.unit == "player" or Yes(UnitIsUnit, m.unit, "player")
         local s = me and (Mine() or {}) or statuses[Bare(m.name)]
         local state, guide
         if not s then

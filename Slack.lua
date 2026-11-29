@@ -47,7 +47,7 @@ function S:Tick(snap)
     end
     outSince = nil
     if not snap.isLeader or not ns.db.slackMeter then return end
-    if InCombatLockdown() or (UnitIsAFK and UnitIsAFK("player")) then return end
+    if InCombatLockdown() or ns.Yes(UnitIsAFK, "player") then return end
     if not snap.inTarget then return end
 
     local data = Data()

@@ -182,7 +182,8 @@ function P:GroupCheck(snap)
             local far = false
             if m.unit and UnitInRange then
                 local ok, inRange, checked = pcall(UnitInRange, m.unit)
-                if ok and checked and not inRange then far = true end
+                -- both can come back secret: only a plain "checked, not in range" counts
+                if ok and ns.Plain(checked) == true and ns.Plain(inRange) == false then far = true end
             end
             if m.connected == false then far = true end
             if #lacks > 0 or far then
