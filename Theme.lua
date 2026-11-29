@@ -362,3 +362,11 @@ function T.PlacePopup(pop, owner, gap)
     pop:SetPoint(v .. (toRight and "LEFT" or "RIGHT"), owner, v .. (toRight and "RIGHT" or "LEFT"), toRight and gap or -gap, 0)
 end
 
+-- the full width of a text, also when its font string is narrower and cuts
+-- it off (GetStringWidth then reports the cut width)
+function T.TextWidth(fs)
+    local w = fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth()
+    if type(w) ~= "number" then w = fs.GetStringWidth and fs:GetStringWidth() end
+    return type(w) == "number" and w or nil
+end
+

@@ -889,6 +889,39 @@ ns.db.dock = false; Dk:Refresh()
 check(not SynclineDock:IsShown(), "strip switched off")
 ns.db.dock = true; Dk:Refresh()
 check(SynclineDock:IsShown(), "and on again")
+-- a quest line too wide for the strip: progress goes under the name
+do
+    local P = ns.Progress
+    local quests, get = P.Quests, P.Get
+    P.Quests = function() return { 101 } end
+    P.Get = function(_, name) return { done = 3, need = 8 } end
+    Dk.frame.GetWidth = function() return 300 end
+    Dk:Refresh()
+    local before = Dk.rows
+    WIDE_TEXT = 900   -- every text now measures wider than the strip
+    Dk:Refresh()
+    check(Dk.rows == before + 1, "long quest line split in two: " .. tostring(before) .. " -> " .. tostring(Dk.rows))
+    WIDE_TEXT = nil
+    Dk:Refresh()
+    check(Dk.rows == before, "short again: one line")
+    P.Quests, P.Get = quests, get
+    Dk.frame.GetWidth = nil
+end
+
+-- same in the group window's progress card
+do
+    local P = ns.Progress
+    local quests, get = P.Quests, P.Get
+    P.Quests = function() return { 101 } end
+    P.Get = function() return { done = 3, need = 8 } end
+    local h1 = P:Layout(-100, ns.Snapshot())
+    WIDE_TEXT = 900
+    local h2 = P:Layout(-100, ns.Snapshot())
+    WIDE_TEXT = nil
+    check(h1 > 0 and h2 == h1 + 18, "progress card: values under the name when too wide: " .. h1 .. " -> " .. h2)
+    P.Quests, P.Get = quests, get
+end
+
 -- popups open where there is room
 do
     local T = ns.Theme

@@ -196,43 +196,64 @@ end
 ---------------------------------------------------------------------------
 -- In the group window
 ---------------------------------------------------------------------------
-local card, rows
+local card, rows, cardW
 local ROW_H, SHOW = 22, 6
+local NAME_W, VALUE_X = 150, 168
 
 function P:Attach(parent, x, width)
     card = T.Card(parent, "Quest progress", x, 0, width, 100)
+    cardW = width
     rows = {}
     for i = 1, SHOW do
         local r = CreateFrame("Frame", nil, card)
         r:SetSize(width - 2, ROW_H)
-        r:SetPoint("TOPLEFT", 1, -30 - (i - 1) * ROW_H)
         r.left = T.Text(r, "", 12, C.text, true)
-        r.left:SetPoint("LEFT", 14, 0)
-        r.left:SetWidth(150)
         r.left:SetWordWrap(false)
         r.right = T.Text(r, "", 12, C.muted, true)
-        r.right:SetPoint("LEFT", 168, 0)
-        r.right:SetPoint("RIGHT", -10, 0)
         r.right:SetWordWrap(false)
         rows[i] = r
     end
     return card
 end
 
+-- name and values side by side; when the values don't fit next to the
+-- name (a long name, a full group), the values go on a line of their own
 local function Line(r, left, right)
     r.left:SetText(left)
     r.right:SetText(right)
+    r.left:ClearAllPoints()
+    r.right:ClearAllPoints()
+    local room = cardW - 2 - VALUE_X - 10
+    local w = T.TextWidth(r.right)
+    r.tall = w ~= nil and w > room
+    if r.tall then
+        r:SetHeight(ROW_H * 2 - 4)
+        r.left:SetPoint("TOPLEFT", 14, -4)
+        r.left:SetWidth(cardW - 2 - 14 - 10)
+        r.right:SetPoint("TOPLEFT", 28, -4 - (ROW_H - 4))
+        r.right:SetWidth(cardW - 2 - 28 - 10)
+    else
+        r:SetHeight(ROW_H)
+        r.left:SetPoint("LEFT", 14, 0)
+        r.left:SetWidth(NAME_W)
+        r.right:SetPoint("LEFT", VALUE_X, 0)
+        r.right:SetWidth(room)
+    end
     r:Show()
+    return r.tall and (ROW_H * 2 - 4) or ROW_H
 end
 
 function P:Layout(y, snap)
     if not card then return 0 end
     if not snap.inGroup then card:Hide(); return 0 end
-    local n = 0
+    local n, top = 0, 30
     local function row(left, right)
         if n >= SHOW then return end
         n = n + 1
-        Line(rows[n], left, right)
+        local r = rows[n]
+        r:ClearAllPoints()
+        r:SetPoint("TOPLEFT", 1, -top)
+        top = top + Line(r, left, right)
     end
 
     -- group step first: it's what stops the group
@@ -284,7 +305,7 @@ function P:Layout(y, snap)
     card:ClearAllPoints()
     card:SetPoint("TOPLEFT", 12, y)
     card:Show()
-    local h = 30 + n * ROW_H + 8
+    local h = top + 8
     card:SetHeight(h)
     return h
 end

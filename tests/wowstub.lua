@@ -60,7 +60,7 @@ function Obj:Hide() rawset(self, "shown", false) end
 function Obj:IsShown() return rawget(self, "shown") and true or false end
 function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:GetWidth() return 140 end
-function Obj:GetStringWidth() return 80 end
+function Obj:GetStringWidth() return WIDE_TEXT or 80 end
 function Obj:GetCenter() return 100, 100 end
 function Obj:GetEffectiveScale() return 1 end
 function Obj:GetPoint() return "CENTER", nil, "CENTER", 0, 0 end

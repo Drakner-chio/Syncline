@@ -311,7 +311,11 @@ function D:Lines(snap)
             if #parts > 0 then
                 n = n + 1
                 local all = P:AllDone(q)
-                add((all and Hexed(C.good, QName(q)) or Hexed(C.text, QName(q))) .. "  " .. table.concat(parts, " "))
+                local name = all and Hexed(C.good, QName(q)) or Hexed(C.text, QName(q))
+                local progress = table.concat(parts, " ")
+                add(name .. "  " .. progress)
+                -- too wide for one line: the name, the progress under it
+                out[#out].wrap = { name, "   " .. progress }
             end
         end
     end
@@ -650,19 +654,34 @@ function D:Refresh()
 
     local list = D:Lines(snap)
     local y = -24
-    for i, l in ipairs(list) do
-        local r = Line(i)
+    -- room for text on a line: the strip's width less its margins
+    local room = dock.GetWidth and dock:GetWidth()
+    room = (type(room) == "number" and room > 60) and (room - 18) or nil
+    local n = 0
+    local function put(text, l)
+        n = n + 1
+        local r = Line(n)
         SetFont(r.text, st)
         r:SetHeight(lineH)
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", 10, y)
         r:SetPoint("TOPRIGHT", -8, y)
-        r.text:SetText(l.text)
+        r.text:SetText(text)
         r.onClick, r.tip = l.onClick, l.tip
         r:Show()
         y = y - lineH
+        return r
     end
-    for i = #list + 1, #lines do lines[i]:Hide() end
+    for _, l in ipairs(list) do
+        local r = put(l.text, l)
+        local w = T.TextWidth(r.text)
+        if l.wrap and room and w and w > room then
+            r.text:SetText(l.wrap[1])
+            put(l.wrap[2], l)
+        end
+    end
+    for i = n + 1, #lines do lines[i]:Hide() end
+    D.rows = n
 
     for _, b in pairs(btns) do b:Hide() end
     if D:Shows("buttons") and ns.GroupWindow and ns.GroupWindow.Buttons then

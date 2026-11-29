@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.17.2
+- Lange Questnamen schneiden den Fortschritt nicht mehr ab: Passt er nicht neben den Namen, steht er in einer eigenen Zeile darunter. In der Leiste am RestedXP-Fenster und in der Karte „Questfortschritt“ im Gruppenfenster. Kurze Quests bleiben einzeilig.
+
 ## 0.17.1
 - Das Zahnrad-Menü der Leiste öffnet dort, wo Platz ist: nach unten oder oben, nach rechts oder links, und bleibt immer im Bildschirm. Vorher ragte es oben aus dem Bild, wenn die Leiste über dem Guidefenster saß.
 - Das Ansichts-Menü im Gruppenfenster bleibt ebenfalls im Bildschirm.
