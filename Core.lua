@@ -102,6 +102,7 @@ end
 -- Something the windows show has changed
 local function Changed()
     Debounce("ui", 0.1, function()
+        if ns.Update then ns.Update:Check() end
         if ns.GroupWindow then ns.GroupWindow:Refresh() end
         if ns.Dock then ns.Dock:Refresh() end
     end)
@@ -654,7 +655,8 @@ local function SendStatus()
     if not GroupChannel() then return end
     local id, group, name = GuideFields(Mine())
     local step, total, line = MyStep()
-    Queue("S", id, group, name, step or "", total or "", line or "")
+    -- the Syncline version last: older clients ignore it (Update.lua)
+    Queue("S", id, group, name, step or "", total or "", line or "", Clean(ns.VERSION))
 end
 
 local function SendStep()
@@ -1177,6 +1179,20 @@ ns.CheckRoute = CheckRoute
 ---------------------------------------------------------------------------
 -- Receiving
 ---------------------------------------------------------------------------
+-- Syncline versions in the group, from the status messages
+local versions = {}
+function ns.PeerVersions()
+    local out = {}
+    for who, st in pairs(statuses) do
+        local proto = st.protocol
+        out[#out + 1] = { name = who, version = versions[who], newerProtocol = proto ~= nil and proto > PROTOCOL }
+    end
+    for who, v in pairs(versions) do
+        if not statuses[who] then out[#out + 1] = { name = who, version = v } end
+    end
+    return out
+end
+
 local function HandleMessage(text, sender)
     if debug then Print("|cff999999<- %s: %s|r", tostring(sender), tostring(text)) end
     if IsMe(sender) then return end
@@ -1228,6 +1244,7 @@ local function HandleMessage(text, sender)
         st.step, st.total, st.line = tonumber(f[6]), tonumber(f[7]), tonumber(f[8])
         st.route = statuses[who] and statuses[who].route
         statuses[who] = st
+        if f[9] and f[9] ~= "" then versions[who] = f[9] end
         Changed()
     elseif kind == "O" then
         if ns.Progress then ns.Progress:OnMessage(who, f) end

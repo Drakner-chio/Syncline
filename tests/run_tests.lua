@@ -15,6 +15,7 @@ assert(loadfile("Share.lua"))("Syncline", ns)
 assert(loadfile("Progress.lua"))("Syncline", ns)
 assert(loadfile("Travel.lua"))("Syncline", ns)
 assert(loadfile("Slack.lua"))("Syncline", ns)
+assert(loadfile("Update.lua"))("Syncline", ns)
 assert(loadfile("GroupWindow.lua"))("Syncline", ns)
 assert(loadfile("Dock.lua"))("Syncline", ns)
 assert(loadfile("Options.lua"))("Syncline", ns)
@@ -27,7 +28,7 @@ check(logHas("geladen"), "loaded message")
 check(SynclineMinimapButton and SynclineMinimapButton:IsShown(), "minimap button")
 check(SETTINGS[1] == "Syncline", "entry in the game's AddOns settings")
 check(ns.Theme.CHAT_PREFIX:find("media\\Logo", 1, true), "logo in the chat prefix")
-check(SENT[1] == "Q^2" and SENT[2] == "S^2^" .. D1 .. "^" .. DE .. "^01-06 Durotar^1^20^3", "asks the leader after login: " .. tostring(SENT[2]))
+check(SENT[1] == "Q^2" and SENT[2] == "S^2^" .. D1 .. "^" .. DE .. "^01-06 Durotar^1^20^3^" .. ns.VERSION, "asks the leader after login: " .. tostring(SENT[2]))
 
 -- the map knows German and English names
 check(T.GuideID(DE, "01-06 Durotar") == D1 and T.GuideID(EN, "01-06 Durotar") == D1, "ids for both languages")
@@ -39,7 +40,7 @@ check(guide() == DE .. " / 06-10 Durotar", "loads the German copy: " .. guide())
 T.OnMessage("G^2^" .. MAGE .. "^RestedXP Horde Mage AoE^12-17 The Barrens AoE", "Leader")
 check(guide() == "RestedXP Horde Magier AoE / 12-17 Das Brachland AoE", "translated guide name: " .. guide())
 RunTimers()
-check(SENT[#SENT] == "S^2^" .. MAGE .. "^RestedXP Horde Magier AoE^12-17 Das Brachland AoE^1^20^3", "status: " .. SENT[#SENT])
+check(SENT[#SENT] == "S^2^" .. MAGE .. "^RestedXP Horde Magier AoE^12-17 Das Brachland AoE^1^20^3" .. "^" .. ns.VERSION, "status: " .. SENT[#SENT])
 
 -- a guide Syncline doesn't know: group/name, then the same name in another group
 T.OnMessage("G^2^^" .. DE .. "^06-10 Durotar", "Leader")
@@ -945,6 +946,58 @@ do
     check(ns.Yes(function() return true end) == true and ns.Yes(nil) == false
         and ns.Yes(function() error("x") end) == false, "plain answers still count")
     UnitIsAFK, issecretvalue = afk, old
+end
+
+-- someone has a newer Syncline: loud, and again and again
+do
+    local U = ns.Update
+    check(U.Newer("0.18.0", "0.17.3") and U.Newer("1.0", "0.99.9") and not U.Newer("0.17.3", "0.17.3")
+        and not U.Newer("0.9.0", "0.10.0") and not U.Newer("dev", "0.1.0"), "version compare")
+    local popups, notices = {}, {}
+    StaticPopup_Show = function(which, text) popups[#popups + 1] = text end
+    RaidWarningFrame = {}
+    RaidNotice_AddMessage = function(_, text) notices[#notices + 1] = text end
+    ns.db.newestSeen = nil
+    -- an older one changes nothing
+    T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^0.1.0", "Bob Beansen")
+    ns.Update:Check()
+    check(#popups == 0 and not U:Text(), "older version: quiet")
+    -- a newer one: middle of the screen, sound, chat, window
+    local nlog = #LOG
+    T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^9.9.9", "Bob Beansen")
+    ns.Update:Check()
+    check(#popups == 1 and popups[1]:find("Bob hat Syncline 9.9.9 – du hast " .. ns.VERSION, 1, true), "update window: " .. tostring(popups[1]))
+    check(notices[1] and notices[1]:find("Update verfügbar: Syncline 9.9.9", 1, true), "in the middle of the screen")
+    check(SOUNDS[#SOUNDS] == SOUNDKIT.RAID_WARNING, "with a warning sound")
+    local said = false for i = nlog + 1, #LOG do if LOG[i]:find("bitte updaten", 1, true) or LOG[i]:find("Bitte updaten", 1, true) then said = true end end
+    check(said, "red line in the chat")
+    -- not again right away, but again after 15 minutes
+    ns.Update:Check(); ns.Update:Check()
+    check(#popups == 1, "not every refresh")
+    NOW = NOW + 15 * 60 + 1
+    ns.Update:Check()
+    check(#popups == 2, "again after 15 minutes")
+    -- in combat it waits
+    NOW = NOW + 15 * 60 + 1
+    STATE.combat = true
+    ns.Update:Check()
+    check(#popups == 2, "not in combat")
+    STATE.combat = false
+    Fire("PLAYER_REGEN_ENABLED")
+    -- the window and the strip say it too
+    ns.GroupWindow:Refresh()
+    check(TextShown("Update verfügbar: Syncline 9.9.9"), "red note in the group window")
+    Dk:Refresh()
+    check(Dk.shown[1] and Dk.shown[1].text:find("Update verfügbar", 1, true), "first line of the strip")
+    -- remembered: Bob gone, still reminded, until I have it
+    check(ns.db.newestSeen == "9.9.9" and ns.db.newestFrom == "Bob", "remembered")
+    local mine = ns.VERSION
+    ns.VERSION = "9.9.9"
+    check(not U:Text() and ns.db.newestSeen == nil, "quiet once updated")
+    ns.VERSION = mine
+    T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^" .. mine, "Bob Beansen")
+    ns.Update:Check()
+    StaticPopup_Show, RaidNotice_AddMessage, RaidWarningFrame = nil, nil, nil
 end
 
 -- popups open where there is room

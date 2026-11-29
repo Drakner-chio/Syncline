@@ -17,6 +17,7 @@ local W_WIDTH, PAD, ROW_H, MAX_ROWS = 400, 12, 22, 10
 local CW = W_WIDTH - 2 * PAD
 local BAR_W = CW - 40 - 44
 local MARKS = 10
+local updateBar
 local frame, guideCard, guideText, roleText, bar, barFill, pctText, stepText, riskText, blockText
 local summaryCard, chipsText, issueTexts
 local membersCard, moreText, emptyText, viewBtn, menu
@@ -528,6 +529,18 @@ local function Build()
     viewBtn:SetScript("OnClick", function() W:ToggleMenu() end)
     T.Tooltip(viewBtn, "View", "What the window shows: Full, Quests, Compact, or your own mix. Set separately for leading and for being a member.")
 
+    -- update note (only when someone has a newer Syncline)
+    updateBar = CreateFrame("Button", nil, frame)
+    updateBar:SetSize(CW, 26)
+    T.Fill(updateBar, { 0.55, 0.08, 0.06, 0.95 })
+    T.Border(updateBar, C.bad)
+    updateBar.text = T.Text(updateBar, "", 12, { 1, 1, 1 }, true)
+    updateBar.text:SetPoint("LEFT", 10, 0)
+    updateBar.text:SetPoint("RIGHT", -10, 0)
+    updateBar.text:SetWordWrap(false)
+    updateBar:SetScript("OnClick", function() if ns.Update then ns.Update:Nag(true) end end)
+    updateBar:Hide()
+
     -- guide card
     guideCard = T.Card(frame, "Group guide", PAD, -40, CW, 120)
     roleText = T.Text(guideCard, "", 10, C.faint, true)
@@ -673,6 +686,19 @@ function W:Refresh()
     viewBtn:SetText(L["View: %s"]:format(L[VIEW_LABEL[view]]))
 
     local y = -40
+    -- someone in the group has a newer Syncline: a red bar on top
+    local upd = ns.Update and ns.Update:Short()
+    if upd then
+        updateBar.text:SetText(upd .. "  ·  " .. L["Click: show the download link"])
+        updateBar:ClearAllPoints()
+        updateBar:SetPoint("TOPLEFT", PAD, y)
+        updateBar:Show()
+        y = y - 34
+    else
+        updateBar:Hide()
+    end
+    guideCard:ClearAllPoints()
+    guideCard:SetPoint("TOPLEFT", PAD, y)
     local gh = LayoutGuide(snap)
     if not snap.inGroup then
         emptyText:ClearAllPoints()

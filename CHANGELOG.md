@@ -1,5 +1,10 @@
 # Syncline
 
+## 0.19.0
+- Update-Meldung: Hat jemand in der Gruppe eine neuere Syncline-Version, sagt Syncline es laut: großer Text mitten im Bild mit Warnton, rote Chatzeile und ein Fenster mit dem Download-Link zum Kopieren. Wieder alle 15 Minuten, nach jedem Login und beim Gruppenbeitritt, bis du aktualisiert hast; im Kampf wartet die Meldung. Gruppenfenster und Leiste zeigen solange oben einen roten Hinweis (Klick zeigt den Link).
+- Dafür schickt jeder seine Version mit der Statusmeldung mit. Das klappt ab dieser Version; ältere Versionen werden über das Protokoll weiter als „neuere/alte Syncline“ erkannt.
+- Guide-Liste aktualisiert (neue RestedXP-Guides).
+
 ## 0.18.0
 - „Anderer Guide“, obwohl es derselbe ist, behoben: Syncline erkennt einen Guide über eine ID aus seiner Guide-Liste oder, bei importierten Forever-Guides, über einen Fingerabdruck aus den Quests. Hatten zwei Spieler für denselben Guide unterschiedliche Arten von ID (andere Client-Sprache, anderer Guide-Ordner), galt er als anderer Guide. Jetzt zählt, ob beide auf dem eigenen Client denselben Guide meinen. Fingerabdrücke werden in beide Richtungen verglichen.
 - Knöpfe in der Leiste besser lesbar: keine Schriftkontur mehr auf Knöpfen, die Schriftfarbe richtet sich nach der Helligkeit der Akzentfarbe (dunkel auf hell, weiß auf dunkel).

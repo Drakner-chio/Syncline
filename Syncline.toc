@@ -25,6 +25,7 @@ Blockers.lua
 Share.lua
 Progress.lua
 Travel.lua
+Update.lua
 Slack.lua
 GroupWindow.lua
 Dock.lua

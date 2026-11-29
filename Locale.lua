@@ -26,6 +26,8 @@ L.STATUS_UNKNOWN = "no Syncline"
 L.STATUS_LEADER = "leader"
 L.STATUS_OLD = "old Syncline, please update"
 L.STATUS_NEWER = "newer Syncline, please update yours"
+L.UPDATE_TEXT = "%s has Syncline %s – you have %s. Please update, or the group's sync can fall out of step!"
+L.UPDATE_SHORT = "Update available: Syncline %s"
 L.ON = "Sync on."
 L.OFF = "Sync off: you keep your own guide."
 L.MODE_AUTO = "Switch automatically when the leader picks a guide."
@@ -144,6 +146,8 @@ if GetLocale() == "deDE" then
     L.STATUS_LEADER = "Leiter"
     L.STATUS_OLD = "alte Syncline-Version, bitte updaten"
     L.STATUS_NEWER = "neuere Syncline-Version, bitte deine updaten"
+    L.UPDATE_TEXT = "%s hat Syncline %s – du hast %s. Bitte updaten, sonst kann der Sync der Gruppe aus dem Tritt geraten!"
+    L.UPDATE_SHORT = "Update verfügbar: Syncline %s"
     L.ON = "Sync an."
     L.OFF = "Sync aus: du behältst deinen eigenen Guide."
     L.MODE_AUTO = "Automatisch wechseln, wenn der Leiter einen Guide wählt."
@@ -387,6 +391,10 @@ if GetLocale() == "deDE" then
         ["In the group window: how long the group waited for whom – time someone was behind your step. Doesn't count while you're in combat or away, or while they're offline."] =
             "Im Gruppenfenster: wie lange die Gruppe auf wen gewartet hat, also die Zeit, die jemand hinter deinem Schritt war. Zählt nicht, solange du im Kampf oder AFK bist oder jemand offline ist.",
         ["Group at a glance"] = "Gruppe auf einen Blick",
+        ["a newer version"] = "eine neuere Version",
+        ["Remind me later"] = "Später erinnern",
+        ["Download (Ctrl+C to copy):"] = "Download (Strg+C zum Kopieren):",
+        ["Click: show the download link"] = "Klick: Download-Link anzeigen",
         ["At the RestedXP window"] = "Am RestedXP-Fenster",
         ["Show a Syncline strip at the RestedXP window"] = "Syncline-Leiste am RestedXP-Fenster zeigen",
         ["A strip right under the RestedXP guide window with the group, quest progress, quests not accepted, hearthstone and buttons. It moves and hides with RestedXP, or stands on its own as a window. It takes the look of your skin (EllesmereUI, ElvUI, RestedXP's theme). Which lines it shows: the cog on the strip."] =

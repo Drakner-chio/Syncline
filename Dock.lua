@@ -260,6 +260,12 @@ function D:Lines(snap)
     if not snap.inGroup then return out end
     local leader = snap.isLeader
 
+    -- someone has a newer Syncline: always on top, whatever lines are on
+    local upd = ns.Update and ns.Update:Short()
+    if upd then
+        add("|cffff4040" .. upd .. "|r", function() ns.Update:Nag(true) end, "Click: show the download link")
+    end
+
     if D:Shows("group") then
         local chips, together = {}, 0
         for _, m in ipairs(snap.members) do
