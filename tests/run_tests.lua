@@ -288,6 +288,17 @@ check(lastSent("G^") == "G^2^" .. FP .. "^" .. DE .. "^43-44 Flusslande II", "le
 T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60", "Bob Beansen")
 snap = ns.Snapshot(); for _, m in ipairs(snap.members) do if m.name == "Bob-Beansen" then bob = m end end
 check(bob.state == "same", "English Bob in the imported guide counts as same: " .. tostring(bob.state))
+-- ids of different kinds for the same guide (a list id there, my fingerprint here):
+-- same, because both mean my "43-44 Flusslande II"
+T.OnMessage("S^2^g123^RestedXP Forever Guide (H)^43-44 Flusslande II^3^60", "Bob Beansen")
+snap = ns.Snapshot(); for _, m in ipairs(snap.members) do if m.name == "Bob-Beansen" then bob = m end end
+check(bob.state == "same", "list id vs. fingerprint, same guide here: " .. tostring(bob.state))
+-- a really different guide stays different
+check(not T.Same({ id = "g123", group = DE, name = "43-44 Flusslande II" }, { id = "g456", group = DE, name = "43-44 Sümpfe des Elends" }),
+    "different guides stay different")
+-- fingerprints compared both ways: 3 of 3 here, 3 of 10 there
+check(T.Same({ id = "q:43-44:9001.9002.9003" }, { id = FP }) and T.Same({ id = FP }, { id = "q:43-44:9001.9002.9003" }),
+    "fingerprint overlap both ways")
 RXP:LoadGuide(GUIDES["RestedXP Horde Magier AoE||12-17 Das Brachland AoE"]); RunTimers()
 
 ---------------------------------------------------------------------------

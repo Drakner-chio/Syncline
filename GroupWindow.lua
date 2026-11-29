@@ -174,8 +174,9 @@ local function Row(i)
     r:EnableMouse(true)
     r:SetScript("OnEnter", function(self)
         local hasDiff = self.diff and #self.diff > 0
-        if not hasDiff and not self.block then return end
+        if not hasDiff and not self.block and not self.other then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.other then GameTooltip:AddLine(self.other, C.bad[1], C.bad[2], C.bad[3], true) end
         if self.block then
             GameTooltip:AddLine(L["Why the step can't be done yet"])
             GameTooltip:AddLine(self.block, C.warn[1], C.warn[2], C.warn[3], true)
@@ -220,6 +221,8 @@ local function LayoutMembers(y, snap)
         r.crown:SetShown(m.lead)
         r.block = BlockText(m) or false
         r.diff = m.routeDiff or false
+        -- the status gets cut off: its full text on hover
+        r.other = m.state == "other" and L.STATUS_OTHER:format(m.guide or "-") or false
         -- another guide matters more than a stuck step, that more than other settings
         if m.state == "same" and r.block then
             r.state:SetText(Hexed(C.warn, L["stuck"] .. ": " .. r.block))

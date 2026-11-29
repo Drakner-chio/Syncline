@@ -366,15 +366,37 @@ local function Resolve(g)
 end
 
 -- a, b: { id, group, name }
+-- Which guide a { id, group, name } means on my client, cached: Same() runs
+-- for every player on every refresh. Forgotten now and then, guides can be
+-- imported or removed while playing.
+local resolved, resolvedAt = {}, 0
+local function ResolvedGuide(g)
+    local now = GetTime and GetTime() or 0
+    if now - resolvedAt > 60 then resolved, resolvedAt = {}, now end
+    local key = tostring(g.id) .. SEP .. Key(g.group, g.name)
+    local hit = resolved[key]
+    if hit == nil then
+        hit = Resolve(g) or false
+        resolved[key] = hit
+    end
+    return hit or nil
+end
+
 local function Same(a, b)
     if not a or not b then return false end
     if a.id and b.id then
         if a.id == b.id then return true end
         -- fingerprints of the same guide from different guide versions
-        if a.id:find("^q:") and b.id:find("^q:") then return Overlap(a.id, b.id) >= 0.5 end
-        return false
+        if a.id:find("^q:") and b.id:find("^q:")
+            and math.max(Overlap(a.id, b.id), Overlap(b.id, a.id)) >= 0.5 then return true end
+    elseif Key(a.group, a.name) == Key(b.group, b.name) then
+        return true
     end
-    return Key(a.group, a.name) == Key(b.group, b.name)
+    -- ids of different kinds (a GuideMap id here, a fingerprint there, e.g.
+    -- another client language or guide folder): the same guide when both
+    -- mean the same guide on my client
+    local ga, gb = ResolvedGuide(a), ResolvedGuide(b)
+    return ga ~= nil and ga == gb
 end
 
 local function Mine()
@@ -1570,7 +1592,7 @@ end
 -- for the tests
 ns.test = {
     OnMessage = OnMessage, CheckGuide = CheckGuide, CurrentGuide = CurrentGuide, GuideID = GuideID,
-    queue = queue, statuses = statuses, MyStep = MyStep, Mine = Mine, Overlap = Overlap,
+    queue = queue, statuses = statuses, MyStep = MyStep, Mine = Mine, Overlap = Overlap, Same = Same,
     IndexForLine = IndexForLine, StepLine = StepLine, SkipRisk = SkipRisk,
     CheckRoute = CheckRoute,
     leaderGuide = function() return leaderGuide end,

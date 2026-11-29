@@ -97,7 +97,10 @@ local function FlatButton(parent, text, width, height)
             if own and hi then ac = { math.min(1, ac[1] + 0.12), math.min(1, ac[2] + 0.12), math.min(1, ac[3] + 0.12), 1 } end
             self.bg:SetColorTexture(ac[1], ac[2], ac[3], 1)
             self:SetEdgeColor(ac)
-            fs:SetTextColor(C.dark[1], C.dark[2], C.dark[3])
+            -- dark text on a light accent, white on a dark one
+            local lum = 0.299 * ac[1] + 0.587 * ac[2] + 0.114 * ac[3]
+            if lum > 0.55 then fs:SetTextColor(C.dark[1], C.dark[2], C.dark[3])
+            else fs:SetTextColor(1, 1, 1) end
         else
             self.bg:SetColorTexture(unpack(hi and C.btnHi or C.btn))
             self:SetEdgeColor(hi and C.accentDim or C.btnEdge)

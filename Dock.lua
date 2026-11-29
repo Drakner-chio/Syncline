@@ -240,11 +240,11 @@ function D:Style()
     return RXPStyle() or OwnStyle()
 end
 
-local function SetFont(fs, st, size)
+local function SetFont(fs, st, size, flags)
     if not (fs and fs.SetFont) then return end
-    local ok = pcall(fs.SetFont, fs, st.font, size or st.size, st.flags)
+    local ok = pcall(fs.SetFont, fs, st.font, size or st.size, flags or st.flags)
     if not ok then pcall(fs.SetFont, fs, T.FONT, size or st.size, "") end
-    if st.eui then
+    if st.eui and (flags or st.flags) ~= "" then
         if fs.SetShadowOffset then fs:SetShadowOffset(1, -1) end
         if fs.SetShadowColor then fs:SetShadowColor(0, 0, 0, 0.8) end
     end
@@ -694,7 +694,7 @@ function D:Refresh()
             for i, key in ipairs(row) do
                 local b = btns[key]
                 b:SetAccent(st.accent)
-                if b.GetFontString and b:GetFontString() then SetFont(b:GetFontString(), st, st.eui and (st.size - 1) or 12) end
+                if b.GetFontString and b:GetFontString() then SetFont(b:GetFontString(), st, st.eui and (st.size - 1) or 12, "") end   -- no outline on buttons: dark text on the accent stays sharp
                 b:ClearAllPoints()
                 b:SetPoint("TOPLEFT", 8 + (i - 1) * (bw + 4), y - 3)
                 b:SetWidth(bw)

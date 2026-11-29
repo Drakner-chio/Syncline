@@ -1,5 +1,10 @@
 # Syncline
 
+## 0.18.0
+- „Anderer Guide“, obwohl es derselbe ist, behoben: Syncline erkennt einen Guide über eine ID aus seiner Guide-Liste oder, bei importierten Forever-Guides, über einen Fingerabdruck aus den Quests. Hatten zwei Spieler für denselben Guide unterschiedliche Arten von ID (andere Client-Sprache, anderer Guide-Ordner), galt er als anderer Guide. Jetzt zählt, ob beide auf dem eigenen Client denselben Guide meinen. Fingerabdrücke werden in beide Richtungen verglichen.
+- Knöpfe in der Leiste besser lesbar: keine Schriftkontur mehr auf Knöpfen, die Schriftfarbe richtet sich nach der Helligkeit der Akzentfarbe (dunkel auf hell, weiß auf dunkel).
+- Mitgliederliste: Bei „anderer Guide“ zeigt die Maus den vollen Guide-Namen.
+
 ## 0.17.3
 - Lua-Fehler im Bummel-Meter behoben („attempt to perform boolean test on a secret boolean value“, Slack.lua:50): WoW Forever gibt den AFK-Status manchmal als geschützten Wert zurück. Ebenso abgesichert: Reichweite beim Gruppenschritt, „bin ich Leiter?“ und „bin das ich?“.
 
