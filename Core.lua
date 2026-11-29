@@ -1320,6 +1320,15 @@ local function GroupMembers()
     return out
 end
 
+-- Lines are only comparable within the same guide file: same id (or, with
+-- no ids, same group and name). Another version of the guide, matched by
+-- its quests, has other line numbers.
+local function SameFile(a, b)
+    if not a or not b then return false end
+    if a.id and b.id then return a.id == b.id end
+    return Key(a.group, a.name) == Key(b.group, b.name)
+end
+
 -- Everything the overview shows:
 -- { inGroup, isLeader, target = label or nil,
 --   members = { { name, class, lead, me, state = "same"|"other"|"unknown"|"old"|"newer", guide } } }
@@ -1357,6 +1366,7 @@ function ns.Snapshot()
             state = state, guide = guide, step = step, total = total, line = line,
             unit = m.unit, connected = Plain(UnitIsConnected and UnitIsConnected(m.unit)) ~= false,
             blocker = ns.Blockers and db.showBlockers and ns.Blockers:Get(m.name, me) or nil,
+            sameFile = me or (s ~= nil and not s.protocol and SameFile(s, Mine())),
         }
         if member.lead then snap.leaderStep, snap.leaderTotal, snap.leaderLine = step, total, line end
         snap.members[#snap.members + 1] = member
@@ -1375,7 +1385,7 @@ function ns.Snapshot()
     -- how far each one is from the leader (only in the group guide). Counted
     -- in my guide via the lines; without lines only when the step counts agree.
     local function Pos(m)
-        if snap.inTarget and m.line then
+        if snap.inTarget and m.line and m.sameFile then
             local i = IndexForLine(m.line)
             if i then return i end
         end

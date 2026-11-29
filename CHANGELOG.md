@@ -1,5 +1,9 @@
 # Syncline
 
+## 0.20.0
+- Gruppenfenster in Spalten: 1, 2 oder 3 Spalten, im Ansichts-Menü getrennt für Leiter und Mitglied. Bis du etwas verschiebst, verteilt Syncline die Karten in ihrer Reihenfolge so, dass die Spalten etwa gleich hoch werden. Jede Karte, auch die Guide-Karte, lässt sich am Titel in eine andere Spalte oder an eine andere Stelle ziehen; eine Linie zeigt, wo sie landet. „Zurücksetzen“ geht zur automatischen Verteilung zurück. Die Knöpfe stehen unten über die ganze Breite.
+- Falscher Schrittabstand behoben („-101“ bzw. „101 Schritte zurück“, obwohl nur einer): Hat jemand eine andere Fassung desselben Guides (erkannt über die Quests), passen dessen Zeilennummern nicht zu deiner Fassung. Syncline rechnet den Abstand jetzt nur noch innerhalb derselben Guide-Datei und zeigt sonst lieber keinen.
+
 ## 0.19.0
 - Update-Meldung: Hat jemand in der Gruppe eine neuere Syncline-Version, sagt Syncline es laut: großer Text mitten im Bild mit Warnton, rote Chatzeile und ein Fenster mit dem Download-Link zum Kopieren. Wieder alle 15 Minuten, nach jedem Login und beim Gruppenbeitritt, bis du aktualisiert hast; im Kampf wartet die Meldung. Gruppenfenster und Leiste zeigen solange oben einen roten Hinweis (Klick zeigt den Link).
 - Dafür schickt jeder seine Version mit der Statusmeldung mit. Das klappt ab dieser Version; ältere Versionen werden über das Protokoll weiter als „neuere/alte Syncline“ erkannt.

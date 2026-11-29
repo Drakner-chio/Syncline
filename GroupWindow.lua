@@ -6,6 +6,10 @@
 -- What the window shows is a view, chosen separately for the leader and for
 -- members: Full, Quests, Compact or Custom (any mix of sections). The view
 -- menu sits in the window's header; a click on a card's title folds it.
+--
+-- The cards stand in 1 to 3 columns. Until you move one, Syncline spreads
+-- them over the columns in their order so the columns come out about the
+-- same height; drag a card by its title to put it where you want it.
 
 local ADDON, ns = ...
 local L, T = ns.L, ns.Theme
@@ -110,11 +114,17 @@ local function Foldable(card, key)
     local sign = T.Text(card, "", 12, C.faint, true)
     if card.caption then sign:SetPoint("LEFT", card.caption, "RIGHT", 6, 0) else sign:SetPoint("TOPLEFT", 120, -9) end
     card.sign = sign
-    hit:SetScript("OnClick", function() W:Fold(key, not W:IsFolded(key)) end)
+    hit:SetScript("OnClick", function()
+        -- the click that ends a drag is no fold
+        if W.justDragged and (GetTime() - W.justDragged) < 0.3 then W.justDragged = nil; return end
+        W:Fold(key, not W:IsFolded(key))
+    end)
+    W:Draggable(hit, key)
     hit:SetScript("OnEnter", function(self)
         sign:SetTextColor(C.accent[1], C.accent[2], C.accent[3])
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(L[W:IsFolded(key) and "Click to unfold" or "Click to fold"])
+        GameTooltip:AddLine(L["Drag to move it"], C.muted[1], C.muted[2], C.muted[3])
         GameTooltip:Show()
     end)
     hit:SetScript("OnLeave", function()
@@ -122,6 +132,75 @@ local function Foldable(card, key)
         GameTooltip:Hide()
     end)
     card.foldKey = key
+end
+
+-- drag a card by its title: a ghost follows the mouse, a line shows where
+-- it lands
+local ghost, marker
+function W:Draggable(hit, key)
+    hit:RegisterForDrag("LeftButton")
+    hit:SetScript("OnDragStart", function()
+        if ns.db and ns.db.locked then return end
+        W.dragging = key
+        if not ghost then
+            ghost = CreateFrame("Frame", nil, frame)
+            ghost:SetFrameStrata("TOOLTIP")
+            ghost:SetSize(180, 26)
+            T.Fill(ghost, C.cardHi)
+            T.Border(ghost, C.accent)
+            ghost.text = T.Text(ghost, "", 11, C.accent, true)
+            ghost.text:SetPoint("LEFT", 10, 0)
+            marker = frame:CreateTexture(nil, "OVERLAY")
+            marker:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 1)
+            marker:SetSize(CW, 3)
+        end
+        ghost.text:SetText(T.Upper(L[SECTION_LABEL[key] or "Group guide"]))
+        ghost:Show()
+        frame:SetScript("OnUpdate", function() W:DragUpdate() end)
+    end)
+    hit:SetScript("OnDragStop", function()
+        if W.dragging ~= key then return end
+        local fx, fy = W:Cursor()
+        frame:SetScript("OnUpdate", nil)
+        ghost:Hide(); marker:Hide()
+        W.dragging = nil
+        W.justDragged = GetTime()
+        if fx then
+            local c, idx = W:DropTarget(fx, fy, key)
+            W:Move(W:Role(), key, c, idx)
+        end
+    end)
+end
+
+-- the mouse in window coordinates (y downwards negative)
+function W:Cursor()
+    local x, y = GetCursorPosition()
+    local s = frame:GetEffectiveScale()
+    local l, t = frame:GetLeft(), frame:GetTop()
+    if type(x) ~= "number" or type(l) ~= "number" or not s or s == 0 then return nil end
+    return x / s - l, y / s - t
+end
+
+function W:DragUpdate()
+    local fx, fy = W:Cursor()
+    if not fx then return end
+    ghost:ClearAllPoints()
+    ghost:SetPoint("TOPLEFT", frame, "TOPLEFT", fx + 12, fy - 4)
+    local c, idx = W:DropTarget(fx, fy, W.dragging)
+    -- the line: above the card at idx, or under the last one
+    local y, n = nil, 0
+    local last
+    for _, p in ipairs(W.placed[c] or {}) do
+        if p.key ~= W.dragging then
+            n = n + 1
+            if n == idx then y = p.top + GAP / 2 + 1 end
+            last = p
+        end
+    end
+    if not y then y = last and (last.top - last.h - GAP / 2 + 1) or W.top or -40 end
+    marker:ClearAllPoints()
+    marker:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + (c - 1) * (CW + PAD), y)
+    marker:Show()
 end
 
 -- height of a shown card, folded or not
@@ -134,6 +213,136 @@ local function Folding(card, h)
     end
     if card.sign then card.sign:SetText("–") end
     return h
+end
+
+---------------------------------------------------------------------------
+-- Columns: how the cards are spread
+---------------------------------------------------------------------------
+W.ORDER = { "guide", "summary", "members", "progress", "travel", "missing", "share", "xp", "slack" }
+local GAP = 8
+
+function W:Cols(role)
+    local n = tonumber(ns.db and ns.db["cols" .. (role or W:Role())])
+    return math.max(1, math.min(3, n or 1))
+end
+
+function W:SetCols(role, n)
+    ns.db["cols" .. role] = math.max(1, math.min(3, n))
+    W:Refresh()
+end
+
+-- the cards the user placed, per column: { { "guide", "members" }, { "xp" } }
+function W:Grid(role)
+    local g = ns.db and ns.db["grid" .. (role or W:Role())]
+    return type(g) == "table" and g or nil
+end
+
+function W:ResetGrid(role)
+    ns.db["grid" .. role] = nil
+    W:Refresh()
+end
+
+-- entries { { key, h } } in window order -> columns { { entry, ... }, ... }.
+-- With a placement for this many columns, each card goes where it was put
+-- (new ones to the shortest column); else in order, cut where the columns
+-- come out about the same height.
+function W.Arrange(entries, cols, grid)
+    cols = math.max(1, math.min(3, cols or 1))
+    local out = {}
+    for c = 1, cols do out[c] = {} end
+    local pos, order = {}, {}
+    if grid then
+        for c, list in ipairs(grid) do
+            for i, key in ipairs(list) do
+                if not pos[key] then pos[key] = { c = c, i = i }; order[#order + 1] = key end
+            end
+        end
+    end
+    local rank = {}
+    for i, key in ipairs(order) do rank[key] = i end
+    local list = {}
+    for i, e in ipairs(entries) do list[i] = e; e.def = i end
+    -- the placed order first, new cards after it in window order
+    table.sort(list, function(a, b)
+        local ra, rb = rank[a.key], rank[b.key]
+        if ra and rb then return ra < rb end
+        if ra or rb then return ra ~= nil end
+        return a.def < b.def
+    end)
+    local function height(col) local h = 0 for _, e in ipairs(col) do h = h + e.h + GAP end return h end
+    if grid and #grid == cols and cols > 1 then
+        for _, e in ipairs(list) do
+            local p = pos[e.key]
+            if p and p.c <= cols then
+                table.insert(out[p.c], e)
+            else
+                local best = 1
+                for c = 2, cols do if height(out[c]) < height(out[best]) then best = c end end
+                table.insert(out[best], e)
+            end
+        end
+        for c = 1, cols do
+            table.sort(out[c], function(a, b)
+                local pa, pb = pos[a.key], pos[b.key]
+                if pa and pb then return pa.i < pb.i end
+                if pa or pb then return pa ~= nil end
+                return a.def < b.def
+            end)
+        end
+        return out
+    end
+    -- in order, about equal heights
+    local total = 0
+    for _, e in ipairs(list) do total = total + e.h + GAP end
+    local target, c, acc = total / cols, 1, 0
+    for _, e in ipairs(list) do
+        if c < cols and acc > 0 and acc + (e.h + GAP) / 2 > target then c, acc = c + 1, 0 end
+        table.insert(out[c], e)
+        acc = acc + e.h + GAP
+    end
+    return out
+end
+
+-- where a card dropped at (fx, fy) (window coordinates, y downwards
+-- negative) lands: column, index in that column without the dragged card
+function W:DropTarget(fx, fy, dragged)
+    local placed = W.placed or { {} }
+    local c = math.floor((fx - PAD / 2) / (CW + PAD)) + 1
+    c = math.max(1, math.min(#placed, c))
+    local idx = 1
+    for _, p in ipairs(placed[c]) do
+        if p.key ~= dragged then
+            if fy > p.top - p.h / 2 then return c, idx end
+            idx = idx + 1
+        end
+    end
+    return c, idx
+end
+
+-- move a card: the current placement, with the card at column c, index idx
+function W:Move(role, key, c, idx)
+    local grid = {}
+    local seen = {}
+    for ci, list in ipairs(W.placed or {}) do
+        grid[ci] = {}
+        for _, p in ipairs(list) do
+            if p.key ~= key then table.insert(grid[ci], p.key); seen[p.key] = true end
+        end
+    end
+    if not grid[c] then grid[c] = {} end
+    table.insert(grid[c], math.max(1, math.min(#grid[c] + 1, idx)), key)
+    seen[key] = true
+    -- cards hidden right now keep their column from before
+    local old = W:Grid(role)
+    if old and #old == #grid then
+        for ci, list in ipairs(old) do
+            for _, k in ipairs(list) do
+                if not seen[k] then table.insert(grid[ci], k); seen[k] = true end
+            end
+        end
+    end
+    ns.db["grid" .. role] = grid
+    W:Refresh()
 end
 
 ---------------------------------------------------------------------------
@@ -461,10 +670,25 @@ local function BuildMenu()
         menu.switches[#menu.switches + 1] = sw
         y = y - 24
     end
-    local note = T.Text(menu, "Click a card's title to fold it.", 11, C.faint)
+    local colCap = T.Caption(menu, "Columns")
+    colCap:SetPoint("TOPLEFT", 14, y - 8)
+    menu.cols = {}
+    for n = 1, 3 do
+        local b = T.FlatButton(menu, tostring(n), 40, 22)
+        b:SetPoint("TOPLEFT", 14 + (n - 1) * 46, y - 26)
+        b.n = n
+        b:SetScript("OnClick", function() W:SetCols(W:Role(), n) end)
+        menu.cols[n] = b
+    end
+    local reset = T.FlatButton(menu, "Reset layout", 74, 22)
+    reset:SetPoint("TOPLEFT", 14 + 3 * 46, y - 26)
+    reset:SetScript("OnClick", function() W:ResetGrid(W:Role()) end)
+    T.Tooltip(reset, "Reset layout", "Back to the cards' order, spread over the columns by Syncline.")
+    y = y - 56
+    local note = T.Text(menu, "Click a card's title to fold it, drag it to move it.", 11, C.faint)
     note:SetPoint("TOPLEFT", 14, y - 6)
     note:SetPoint("RIGHT", -12, 0)
-    menu:SetSize(MW, -y + 32)
+    menu:SetSize(MW, -y + 46)
     menu:Hide()
 end
 
@@ -475,6 +699,8 @@ function W:RefreshMenu()
     local cur = W:View(role)
     for _, b in ipairs(menu.views) do b:SetPrimary(b.key == cur) end
     for _, sw in ipairs(menu.switches) do sw:Refresh() end
+    local cols = W:Cols(role)
+    for n, b in ipairs(menu.cols) do b:SetPrimary(n == cols) end
 end
 
 function W:ToggleMenu()
@@ -543,6 +769,17 @@ local function Build()
 
     -- guide card
     guideCard = T.Card(frame, "Group guide", PAD, -40, CW, 120)
+    local guideHit = CreateFrame("Button", nil, guideCard)
+    guideHit:SetPoint("TOPLEFT", 0, 0)
+    guideHit:SetPoint("TOPRIGHT", -90, 0)
+    guideHit:SetHeight(26)
+    W:Draggable(guideHit, "guide")
+    guideHit:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L["Drag to move it"])
+        GameTooltip:Show()
+    end)
+    guideHit:SetScript("OnLeave", function() GameTooltip:Hide() end)
     roleText = T.Text(guideCard, "", 10, C.faint, true)
     roleText:SetPoint("TOPRIGHT", -12, -10)
     roleText:SetJustifyH("RIGHT")
@@ -697,8 +934,6 @@ function W:Refresh()
     else
         updateBar:Hide()
     end
-    guideCard:ClearAllPoints()
-    guideCard:SetPoint("TOPLEFT", PAD, y)
     local gh = LayoutGuide(snap)
     if not snap.inGroup then
         emptyText:ClearAllPoints()
@@ -711,36 +946,58 @@ function W:Refresh()
     else
         emptyText:Hide()
     end
-    y = y - gh - 8
 
-    -- the group
+    -- every card that shows, with its height
+    local entries = { { key = "guide", h = gh, card = guideCard } }
+    local function entry(key, card, h)
+        if card and h > 0 then entries[#entries + 1] = { key = key, h = h, card = card }
+        elseif card then card:Hide() end
+    end
     if snap.inGroup and W:Shows("summary", role) then
-        y = y - Folding(summaryCard, LayoutSummary(y, snap)) - 8
+        entry("summary", summaryCard, Folding(summaryCard, LayoutSummary(y, snap)))
     else
         summaryCard:Hide()
     end
     if snap.inGroup and W:Shows("members", role) then
-        y = y - Folding(membersCard, LayoutMembers(y, snap)) - 8
+        entry("members", membersCard, Folding(membersCard, LayoutMembers(y, snap)))
     else
         membersCard:Hide()
         for i = 1, #rows do rows[i]:Hide() end
     end
-
-    -- helper cards
     for _, c in ipairs(W.cards or {}) do
         if W:Shows(c.key, role) then
-            local h = Folding(c.card, c.mod:Layout(y, snap))
-            if h > 0 then y = y - h - 8 end
+            entry(c.key, c.card, Folding(c.card, c.mod:Layout(y, snap)))
         elseif c.card then
             c.card:Hide()
         end
     end
 
+    -- spread over the columns and place
+    local cols = W:Cols(role)
+    local columns = W.Arrange(entries, cols, W:Grid(role))
+    local bottom = y
+    W.placed, W.top = {}, y
+    for c, list in ipairs(columns) do
+        local x, cy = PAD + (c - 1) * (CW + PAD), y
+        W.placed[c] = {}
+        for i, e in ipairs(list) do
+            e.card:ClearAllPoints()
+            e.card:SetPoint("TOPLEFT", x, cy)
+            W.placed[c][i] = { key = e.key, top = cy, h = e.h }
+            cy = cy - e.h - GAP
+        end
+        bottom = math.min(bottom, cy)
+    end
+    y = bottom
+    local fullW = cols * CW + (cols - 1) * PAD
+    frame:SetWidth(fullW + 2 * PAD)
+    updateBar:SetWidth(fullW)
+
     -- buttons
     for _, b in pairs(buttons) do b:Hide() end
     local row = W:Buttons(snap)
     if #row > 0 then
-        local w = (CW - 6 * (#row - 1)) / #row
+        local w = (fullW - 6 * (#row - 1)) / #row
         for i, key in ipairs(row) do
             local b = buttons[key]
             b:ClearAllPoints()

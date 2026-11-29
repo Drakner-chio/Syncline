@@ -391,6 +391,11 @@ if GetLocale() == "deDE" then
         ["In the group window: how long the group waited for whom – time someone was behind your step. Doesn't count while you're in combat or away, or while they're offline."] =
             "Im Gruppenfenster: wie lange die Gruppe auf wen gewartet hat, also die Zeit, die jemand hinter deinem Schritt war. Zählt nicht, solange du im Kampf oder AFK bist oder jemand offline ist.",
         ["Group at a glance"] = "Gruppe auf einen Blick",
+        ["Drag to move it"] = "Ziehen zum Verschieben",
+        ["Columns"] = "Spalten",
+        ["Reset layout"] = "Zurücksetzen",
+        ["Back to the cards' order, spread over the columns by Syncline."] = "Zurück zur normalen Reihenfolge, von Syncline auf die Spalten verteilt.",
+        ["Click a card's title to fold it, drag it to move it."] = "Klick auf den Titel einer Karte klappt sie ein, Ziehen verschiebt sie.",
         ["a newer version"] = "eine neuere Version",
         ["Remind me later"] = "Später erinnern",
         ["Download (Ctrl+C to copy):"] = "Download (Strg+C zum Kopieren):",

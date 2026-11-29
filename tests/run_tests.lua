@@ -396,6 +396,12 @@ RXP:LoadGuide(GUIDES["RestedXP Horde Magier AoE||12-17 Das Brachland AoE"]); RXP
 T.OnMessage("S^2^" .. MAGE .. "^^^7^19^24", "Bob Beansen")
 snap = ns.Snapshot(); for _, m in ipairs(snap.members) do if m.name == "Bob-Beansen" then bob = m end end
 check(bob.step == 7 and bob.diff == 0, "Bob at 7/19 is at my 8/20: same step (" .. tostring(bob.diff) .. ")")
+-- the same guide in another version (another id, found by name here): its
+-- line numbers mean nothing in my file, so no made-up distance
+T.OnMessage("S^2^g999^RestedXP Horde Magier AoE^12-17 Das Brachland AoE^7^19^24", "Bob Beansen")
+snap = ns.Snapshot(); for _, m in ipairs(snap.members) do if m.name == "Bob-Beansen" then bob = m end end
+check(bob.state == "same" and bob.diff == nil, "other guide version: no distance from its lines: " .. tostring(bob.diff))
+T.OnMessage("S^2^" .. MAGE .. "^^^7^19^24", "Bob Beansen")
 -- an older Syncline without lines and another step count: no made-up difference
 T.OnMessage("S^2^" .. MAGE .. "^^^57^100", "Fluffy-Shocks")
 snap = ns.Snapshot()
@@ -998,6 +1004,48 @@ do
     T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^" .. mine, "Bob Beansen")
     ns.Update:Check()
     StaticPopup_Show, RaidNotice_AddMessage, RaidWarningFrame = nil, nil, nil
+end
+
+-- the window's columns
+do
+    local GW = ns.GroupWindow
+    local function E(key, h) return { key = key, h = h } end
+    local function keys(col) local t = {} for i, e in ipairs(col) do t[i] = e.key end return table.concat(t, ",") end
+    -- one column: the order; two: cut where both are about the same height
+    local cols = GW.Arrange({ E("guide", 100), E("members", 140), E("progress", 80), E("xp", 120), E("slack", 60) }, 1)
+    check(#cols == 1 and keys(cols[1]) == "guide,members,progress,xp,slack", "one column: " .. keys(cols[1]))
+    cols = GW.Arrange({ E("guide", 100), E("members", 140), E("progress", 80), E("xp", 120), E("slack", 60) }, 2)
+    check(keys(cols[1]) == "guide,members" and keys(cols[2]) == "progress,xp,slack", "two even columns: " .. keys(cols[1]) .. " | " .. keys(cols[2]))
+    -- placed by hand: kept; a new card goes to the shorter column
+    cols = GW.Arrange({ E("guide", 100), E("members", 140), E("progress", 80), E("xp", 120), E("slack", 60) }, 2,
+        { { "xp", "guide" }, { "members", "progress" } })
+    check(keys(cols[1]) == "xp,guide,slack" and keys(cols[2]) == "members,progress", "placed: " .. keys(cols[1]) .. " | " .. keys(cols[2]))
+    -- placed for 2 columns, now 3: spread again, in the placed order
+    cols = GW.Arrange({ E("guide", 100), E("members", 100), E("xp", 100) }, 3, { { "xp", "guide" }, { "members" } })
+    check(keys(cols[1]) == "xp" and keys(cols[2]) == "guide" and keys(cols[3]) == "members", "other column count: placed order")
+
+    -- the window in two columns
+    STATE.me = "Leader"
+    if not GW:IsShown() then SlashCmdList.SYNCLINE("") end
+    GW:SetCols("Leader", 2)
+    check(#GW.placed == 2 and #GW.placed[2] > 0, "two columns in the window")
+    local first = GW.placed[1][1].key
+    check(first == "guide", "guide card on top left")
+    -- drop the member list at the top of column 2
+    local col2top = GW.placed[2][1]
+    local c, idx = GW:DropTarget(12 + 376 + 12 + 50, col2top.top - 5, "members")
+    check(c == 2 and idx == 1, "drop target: top of column 2: " .. c .. "/" .. idx)
+    GW:Move("Leader", "members", 2, 1)
+    check(GW.placed[2][1].key == "members" and GW:Grid("Leader") ~= nil, "moved and kept")
+    -- below everything in column 1
+    c, idx = GW:DropTarget(30, -5000, "xp")
+    check(c == 1 and idx == #GW.placed[1] + (GW.placed[1][#GW.placed[1]].key == "xp" and 0 or 1), "drop below the last card")
+    -- the member's layout is its own
+    check(GW:Cols("Member") == 1 and GW:Grid("Member") == nil, "member layout untouched")
+    GW:ResetGrid("Leader")
+    check(GW:Grid("Leader") == nil, "reset")
+    GW:SetCols("Leader", 1)
+    check(#GW.placed == 1, "back to one column")
 end
 
 -- popups open where there is room
