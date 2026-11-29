@@ -464,9 +464,7 @@ function D:ToggleMenu()
     if not dock then return end
     if not menu then BuildMenu() end
     if menu:IsShown() then menu:Hide(); return end
-    menu:ClearAllPoints()
-    if not D.free and D:Side() == "above" then menu:SetPoint("BOTTOMLEFT", dock, "BOTTOMRIGHT", 4, 0)
-    else menu:SetPoint("TOPLEFT", dock, "TOPRIGHT", 4, 0) end
+    T.PlacePopup(menu, dock)
     menu:Show()
     for _, sw in ipairs(menu.switches) do sw:Refresh() end
     menu.side.Refresh()

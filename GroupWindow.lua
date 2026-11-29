@@ -430,6 +430,7 @@ local function BuildMenu()
     menu = CreateFrame("Frame", nil, frame)
     menu:SetFrameStrata("DIALOG")
     menu:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -8, -32)
+    menu:SetClampedToScreen(true)   -- a window near the screen's edge keeps its menu on screen
     T.Fill(menu, C.head)
     T.Border(menu, C.edge)
     menu:EnableMouse(true)

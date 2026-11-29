@@ -338,3 +338,27 @@ function T.Choice(parent, text, x, y, choices, get, set, width)
     row.Refresh()
     return row
 end
+
+-- Opens a popup next to its owner where there is room: to the right unless
+-- that runs off the screen, downwards unless that does; then held inside
+-- the screen in any case.
+function T.PlacePopup(pop, owner, gap)
+    gap = gap or 4
+    pop:ClearAllPoints()
+    if pop.SetClampedToScreen then pop:SetClampedToScreen(true) end
+    local function num(v) return type(v) == "number" and v or nil end
+    local top, right = num(owner:GetTop()), num(owner:GetRight())
+    local os, ps = num(owner:GetEffectiveScale()) or 1, num(pop:GetEffectiveScale()) or 1
+    local us = num(UIParent:GetEffectiveScale()) or 1
+    local sw, sh = num(UIParent:GetWidth()), num(UIParent:GetHeight())
+    local h, w = num(pop:GetHeight()) or 0, num(pop:GetWidth()) or 0
+    if not (top and right and sw and sh) then
+        pop:SetPoint("TOPLEFT", owner, "TOPRIGHT", gap, 0)
+        return
+    end
+    local down = top * os - h * ps >= 0
+    local toRight = right * os + (gap + w) * ps <= sw * us
+    local v = down and "TOP" or "BOTTOM"
+    pop:SetPoint(v .. (toRight and "LEFT" or "RIGHT"), owner, v .. (toRight and "RIGHT" or "LEFT"), toRight and gap or -gap, 0)
+end
+

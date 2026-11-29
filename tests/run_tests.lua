@@ -889,6 +889,31 @@ ns.db.dock = false; Dk:Refresh()
 check(not SynclineDock:IsShown(), "strip switched off")
 ns.db.dock = true; Dk:Refresh()
 check(SynclineDock:IsShown(), "and on again")
+-- popups open where there is room
+do
+    local T = ns.Theme
+    local owner, pop = CreateFrame("Frame"), CreateFrame("Frame")
+    local got
+    function pop:SetPoint(...) got = { ... } end
+    function pop:GetHeight() return 450 end
+    function pop:GetWidth() return 240 end
+    local uw, uh = UIParent.GetWidth, UIParent.GetHeight
+    function UIParent:GetWidth() return 1920 end
+    function UIParent:GetHeight() return 1080 end
+    local t, r = 1060, 600
+    function owner:GetTop() return t end
+    function owner:GetRight() return r end
+    T.PlacePopup(pop, owner)
+    check(got[1] == "TOPLEFT" and got[3] == "TOPRIGHT", "near the top: opens downwards, to the right")
+    t = 300
+    T.PlacePopup(pop, owner)
+    check(got[1] == "BOTTOMLEFT" and got[3] == "BOTTOMRIGHT", "near the bottom: opens upwards")
+    r = 1800
+    T.PlacePopup(pop, owner)
+    check(got[1] == "BOTTOMRIGHT" and got[3] == "BOTTOMLEFT" and got[4] < 0, "at the right edge: opens to the left")
+    UIParent.GetWidth, UIParent.GetHeight = uw, uh
+end
+
 -- EUI-RestedXP: its own window on screen, RestedXP's invisible underneath
 local W = CreateFrame("Frame", "EUIRestedXPTimeline"); W:Show()
 function W:GetBottom() return 200 end

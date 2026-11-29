@@ -1,5 +1,9 @@
 # Syncline
 
+## 0.17.1
+- Das Zahnrad-Menü der Leiste öffnet dort, wo Platz ist: nach unten oder oben, nach rechts oder links, und bleibt immer im Bildschirm. Vorher ragte es oben aus dem Bild, wenn die Leiste über dem Guidefenster saß.
+- Das Ansichts-Menü im Gruppenfenster bleibt ebenfalls im Bildschirm.
+
 ## 0.17.0
 - Die Leiste erkennt RestedXP-Skins allgemein: Macht ein Skin das RestedXP-Fenster unsichtbar und zeichnet ein eigenes, dockt sie an dessen Fenster. Bekannt: EUI-RestedXP, FUI-RestedXP, BeautifulRestedXP; dazu jeder Skin, dessen Fenster an RestedXP hängt (so arbeitet auch LiteTweaks). Hängt das Skin-Fenster an seiner Unterkante, sitzt die Leiste oben. Skins, die das RestedXP-Fenster nur umfärben (ElvUI-Art), brauchen nichts.
 - Eigenes Fenster: Im Zahnrad-Menü bzw. den Einstellungen „Modus: Eigenes Fenster“. Die Leiste steht dann frei, ist am Kopf verschiebbar und in der Breite einstellbar. Ohne RestedXP-Fenster wird sie automatisch zum eigenen Fenster.
