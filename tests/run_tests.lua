@@ -4,21 +4,35 @@ local function logHas(s) for i = #LOG, 1, -1 do if LOG[i]:find(s, 1, true) then 
 local function lastSent(prefix) for i = #SENT, 1, -1 do if SENT[i]:find(prefix, 1, true) == 1 then return SENT[i] end end end
 local function guide() return RXPCData.currentGuideGroup .. " / " .. RXPCData.currentGuideName end
 local ns = {}
-assert(loadfile("Locale.lua"))("Syncline", ns)
-assert(loadfile("GuideMap.lua"))("Syncline", ns)
-assert(loadfile("Theme.lua"))("Syncline", ns)
-assert(loadfile("Core.lua"))("Syncline", ns)
-assert(loadfile("XP.lua"))("Syncline", ns)
-assert(loadfile("Missing.lua"))("Syncline", ns)
-assert(loadfile("Blockers.lua"))("Syncline", ns)
-assert(loadfile("Share.lua"))("Syncline", ns)
-assert(loadfile("Progress.lua"))("Syncline", ns)
-assert(loadfile("Travel.lua"))("Syncline", ns)
-assert(loadfile("Slack.lua"))("Syncline", ns)
-assert(loadfile("Update.lua"))("Syncline", ns)
-assert(loadfile("GroupWindow.lua"))("Syncline", ns)
-assert(loadfile("Dock.lua"))("Syncline", ns)
-assert(loadfile("Options.lua"))("Syncline", ns)
+-- The addon's files run in an environment that notes every write to a
+-- global: an addon writing a game global (even "X = X or {}") taints it,
+-- and protected code that reads it later is blocked (Escape -> game menu
+-- -> SpellStopCasting). Only Syncline's own names may be written.
+GLOBAL_WRITES = {}
+local ADDON_ENV = setmetatable({}, {
+    __index = _G,
+    __newindex = function(_, k, v) GLOBAL_WRITES[k] = true; rawset(_G, k, v) end,
+})
+local function LoadAddonFile(file)
+    local chunk = assert(loadfile(file))
+    setfenv(chunk, ADDON_ENV)
+    chunk("Syncline", ns)
+end
+LoadAddonFile("Locale.lua")
+LoadAddonFile("GuideMap.lua")
+LoadAddonFile("Theme.lua")
+LoadAddonFile("Core.lua")
+LoadAddonFile("XP.lua")
+LoadAddonFile("Missing.lua")
+LoadAddonFile("Blockers.lua")
+LoadAddonFile("Share.lua")
+LoadAddonFile("Progress.lua")
+LoadAddonFile("Travel.lua")
+LoadAddonFile("Slack.lua")
+LoadAddonFile("Update.lua")
+LoadAddonFile("GroupWindow.lua")
+LoadAddonFile("Dock.lua")
+LoadAddonFile("Options.lua")
 local T = ns.test
 local D1, D2 = "forever/Horde-01-12_Durotar.lua#1", "forever/Horde-01-12_Durotar.lua#2"
 local MAGE = "forever/Horde-Mage-12-21.lua#1"
@@ -1150,4 +1164,14 @@ check(SynclineMinimapButton:GetScript("OnUpdate"), "dragging")
 STATE.group = false; Fire("GROUP_ROSTER_UPDATE"); RunTimers()
 SlashCmdList.SYNCLINE(""); RunTimers()
 check(TextShown("Du bist in keiner Gruppe"), "not in group text")
+-- no game global written (see LoadAddonFile)
+do
+    local bad = {}
+    for k in pairs(GLOBAL_WRITES) do
+        local own = k:find("^Syncline") or k:find("^SLASH_SYNCLINE") or k:find("^BINDING_[%w_]*SYNCLINE")
+        if not own then bad[#bad + 1] = k end
+    end
+    table.sort(bad)
+    check(#bad == 0, "the addon writes game globals (taint!): " .. table.concat(bad, ", "))
+end
 LOG[#LOG + 1] = "ALL PASSED"

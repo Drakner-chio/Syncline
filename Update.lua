@@ -70,7 +70,6 @@ function U:Short()
     return L.UPDATE_SHORT:format(version or L["a newer version"])
 end
 
-StaticPopupDialogs = StaticPopupDialogs or {}
 StaticPopupDialogs.SYNCLINE_UPDATE = {
     text = "%s",
     button1 = OKAY or "OK",

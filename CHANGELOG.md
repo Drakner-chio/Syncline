@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.20.1
+- Fehler „[ADDON_ACTION_FORBIDDEN] Syncline hat versucht die geschützte Funktion SpellStopCasting() aufzurufen“ beim Drücken von Escape behoben. Seit 0.19.0 hat die Update-Meldung Blizzards globale Popup-Tabelle neu zugewiesen; das Spielmenü liest sie beim Escape und wurde dadurch blockiert. Ein Test prüft jetzt, dass Syncline keine globalen Variablen des Spiels mehr beschreibt.
+
 ## 0.20.0
 - Gruppenfenster in Spalten: 1, 2 oder 3 Spalten, im Ansichts-Menü getrennt für Leiter und Mitglied. Bis du etwas verschiebst, verteilt Syncline die Karten in ihrer Reihenfolge so, dass die Spalten etwa gleich hoch werden. Jede Karte, auch die Guide-Karte, lässt sich am Titel in eine andere Spalte oder an eine andere Stelle ziehen; eine Linie zeigt, wo sie landet. „Zurücksetzen“ geht zur automatischen Verteilung zurück. Die Knöpfe stehen unten über die ganze Breite.
 - Falscher Schrittabstand behoben („-101“ bzw. „101 Schritte zurück“, obwohl nur einer): Hat jemand eine andere Fassung desselben Guides (erkannt über die Quests), passen dessen Zeilennummern nicht zu deiner Fassung. Syncline rechnet den Abstand jetzt nur noch innerhalb derselben Guide-Datei und zeigt sonst lieber keinen.
