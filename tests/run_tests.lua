@@ -1062,6 +1062,39 @@ do
     check(#GW.placed == 1, "back to one column")
 end
 
+-- missing quests: RestedXP's step conditions count
+do
+    local SC = ns.Missing.StepCounts
+    local function step(...) return { elements = { ... } } end
+    local turnin = { tag = "turnin", questId = 700 }
+    check(SC(step(turnin), 700), "plain turn-in counts")
+    -- "turn it in if you have it": optional, not missing
+    check(not SC(step(turnin, { tag = "isOnQuest", questIds = { 700 } }), 700), "optional turn-in doesn't count")
+    -- only once another quest is turned in
+    local cond = { tag = "isQuestTurnedIn", questIds = { 701 } }
+    check(not SC(step(turnin, cond), 700), "condition not met: skipped by RestedXP")
+    TURNEDIN[701] = true
+    check(SC(step(turnin, cond), 700), "condition met: counts")
+    TURNEDIN[701] = nil
+    -- only while not on another quest
+    ONQUEST[702] = true
+    check(not SC(step(turnin, { tag = "isNotOnQuest", questIds = { 702 }, reverse = true }), 700), "reverse condition")
+    ONQUEST[702] = nil
+    -- a turn-in RestedXP skips when you lack the quest isn't missing
+    local chainM = { group = DE, name = "Optional", guideId = 9000, steps = {
+        { stepId = 9001, elements = { { tag = "turnin", questId = 703, skipIfMissing = true } } } } }
+    local keepGuide, keepStep = RXP.currentGuide, RXPCData.currentStep
+    RXP.currentGuide, RXPCData.currentStep = chainM, 1
+    local list = ns.Missing:Scan()
+    local hit = false for _, e in ipairs(list) do if e.id == 703 then hit = true end end
+    check(not hit, "skip-if-missing turn-in isn't missing")
+    chainM.steps[1].elements[1].skipIfMissing = nil
+    list = ns.Missing:Scan(); hit = false for _, e in ipairs(list) do if e.id == 703 then hit = true end end
+    check(hit, "a plain turn-in of a lost quest is missing")
+    RXP.currentGuide, RXPCData.currentStep = keepGuide, keepStep
+    ns.Missing:Scan()
+end
+
 -- popups open where there is room
 do
     local T = ns.Theme

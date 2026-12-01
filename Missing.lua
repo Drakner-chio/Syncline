@@ -87,6 +87,36 @@ local function GuideSaysAbandon(id)
 end
 
 -- Go through my guide from the step I'm at
+-- Does a step count for quest q? RestedXP skips steps whose conditions
+-- don't hold: ".isOnQuest X" (only with X in the log), ".isQuestTurnedIn X"
+-- (only once X is turned in), ".isQuestComplete X", and their reverses. A
+-- step that names q itself in such a condition is optional for q ("turn it
+-- in if you have it"): q isn't missing there. Conditions on other quests
+-- count as they stand now.
+local COND = { isOnQuest = true, isNotOnQuest = true, isQuestTurnedIn = true, isQuestNotTurnedIn = true,
+               isQuestComplete = true, isQuestNotComplete = true }
+function M.StepCounts(step, q)
+    for _, e in ipairs(Elements(step)) do
+        if type(e) == "table" and COND[e.tag] then
+            local ids = e.questIds or (e.questId and { e.questId }) or {}
+            local reverse = e.reverse or e.tag:find("Not") ~= nil
+            local any = false
+            for _, id in ipairs(ids) do
+                id = tonumber(id)
+                if id == q then return false end      -- optional for q
+                local hit
+                if e.tag:find("OnQuest") then hit = OnQuest(id)
+                elseif e.tag:find("TurnedIn") then hit = TurnedIn(id)
+                else hit = ns.Yes and RXP() and RXP().IsQuestComplete and ns.Yes(RXP().IsQuestComplete, id) end
+                if reverse then hit = not hit end
+                any = any or hit and true or false
+            end
+            if #ids > 0 and not any then return false end
+        end
+    end
+    return true
+end
+
 function M:Scan()
     local guide, cur = CurrentStep()
     local list, seen, again = {}, {}, {}
@@ -97,7 +127,9 @@ function M:Scan()
                 if q and not seen[q] then
                     if e.tag == "accept" then
                         again[q] = true
-                    elseif (e.tag == "complete" or e.tag == "turnin") and not again[q] then
+                    elseif (e.tag == "complete" or e.tag == "turnin") and not again[q]
+                        and not e.skipIfMissing and not e.skipIfIncomplete   -- "skip if you don't have it"
+                        and M.StepCounts(guide.steps[i], q) then
                         seen[q] = true
                         if not OnQuest(q) and not TurnedIn(q) then
                             -- where the guide had me accept it, if that was just now

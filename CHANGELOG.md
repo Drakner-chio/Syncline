@@ -1,5 +1,9 @@
 # Syncline
 
+## 0.20.2
+- Fehlende Quests: Schritte, die RestedXP nur unter einer Bedingung macht, zählen nicht mehr. Das betrifft Abgaben „nur wenn du die Quest hast“ (.isOnQuest, skipIfMissing) und Schritte, die erst gelten, wenn eine andere Quest abgegeben oder fertig ist. Solche optionalen Quests standen bisher fälschlich als „fehlend“ da.
+- Tooltip der fehlenden Quests erklärt genauer, was gemeint ist.
+
 ## 0.20.1
 - Fehler „[ADDON_ACTION_FORBIDDEN] Syncline hat versucht die geschützte Funktion SpellStopCasting() aufzurufen“ beim Drücken von Escape behoben. Seit 0.19.0 hat die Update-Meldung Blizzards globale Popup-Tabelle neu zugewiesen; das Spielmenü liest sie beim Escape und wurde dadurch blockiert. Ein Test prüft jetzt, dass Syncline keine globalen Variablen des Spiels mehr beschreibt.
 
