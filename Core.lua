@@ -748,7 +748,7 @@ local function Apply(g)
     SendStatus()
 end
 
-StaticPopupDialogs["SYNCLINE_SWITCH"] = {
+ns.Dialogs.SYNCLINE_SWITCH = {
     text = "%s",
     button1 = L.YES,
     button2 = L.NO,
@@ -760,7 +760,7 @@ StaticPopupDialogs["SYNCLINE_SWITCH"] = {
 }
 
 -- Leader: someone suggests a guide
-StaticPopupDialogs["SYNCLINE_SUGGEST"] = {
+ns.Dialogs.SYNCLINE_SUGGEST = {
     text = "%s",
     button1 = L.TAKE,
     button2 = L.NO,
@@ -785,8 +785,8 @@ local function OnSuggestion(g)
         return
     end
     g.suggested = true
-    StaticPopup_Hide("SYNCLINE_SUGGEST")
-    StaticPopup_Show("SYNCLINE_SUGGEST", L.SUGGEST_ASK:format(g.from, GuideLabel(g)), nil, g)
+    ns.HideDialog("SYNCLINE_SUGGEST")
+    ns.ShowDialog("SYNCLINE_SUGGEST", L.SUGGEST_ASK:format(g.from, GuideLabel(g)), g)
 end
 
 -- Member: suggest my guide to the leader
@@ -800,7 +800,7 @@ local function Suggest()
 end
 
 -- Member: I just picked another guide myself, suggest it?
-StaticPopupDialogs["SYNCLINE_OFFER"] = {
+ns.Dialogs.SYNCLINE_OFFER = {
     text = "%s",
     button1 = L.SUGGEST,
     button2 = L.NO,
@@ -816,9 +816,9 @@ local function OnLeaderGuide(g)
     if not db.enabled then return SendStatus() end
     if Same(Mine(), g) then return SendStatus() end
     if db.mode == "ask" then
-        StaticPopup_Hide("SYNCLINE_SWITCH")
+        ns.HideDialog("SYNCLINE_SWITCH")
         local text = L.ASK:format(g.from, GuideLabel(g))
-        StaticPopup_Show("SYNCLINE_SWITCH", text, nil, g)
+        ns.ShowDialog("SYNCLINE_SWITCH", text, g)
     else
         Apply(g)
     end
@@ -840,8 +840,8 @@ local function CheckGuide()
             Print(L.LEFT_GROUP_GUIDE)
             local mine = Mine()
             if mine and db.offerSuggest then
-                StaticPopup_Hide("SYNCLINE_OFFER")
-                StaticPopup_Show("SYNCLINE_OFFER", L.OFFER_ASK:format(GuideLabel(mine)))
+                ns.HideDialog("SYNCLINE_OFFER")
+                ns.ShowDialog("SYNCLINE_OFFER", L.OFFER_ASK:format(GuideLabel(mine)))
             end
         end
     end
@@ -906,7 +906,7 @@ local function PullToMyStep()
 end
 
 -- Leader pressed "skip": ask first when follow-up quests hang on the step
-StaticPopupDialogs["SYNCLINE_SKIPRISK"] = {
+ns.Dialogs.SYNCLINE_SKIPRISK = {
     text = "%s",
     button1 = L.SKIP_FOR_GROUP,
     button2 = L.NO,
@@ -921,9 +921,8 @@ local function SkipWithCheck(n, line)
     if not n then return SkipForGroup(n, line) end
     local r = SkipRisk(n)
     if r and (r.level == "some" or r.level == "chain") then
-        StaticPopup_Hide("SYNCLINE_SKIPRISK")
-        StaticPopup_Show("SYNCLINE_SKIPRISK", L.RISK_CONFIRM:format(StepLabel(n), RiskText(r)), nil,
-            { step = n, line = line })
+        ns.HideDialog("SYNCLINE_SKIPRISK")
+        ns.ShowDialog("SYNCLINE_SKIPRISK", L.RISK_CONFIRM:format(StepLabel(n), RiskText(r)), { step = n, line = line })
     else
         SkipForGroup(n, line)
     end
@@ -961,15 +960,15 @@ local function OnLeaderStep(kind, n, from, line)
         target, text = here, L.PULLED_BY_LEADER:format(from, StepLabel(here))
     end
     if db.mode == "ask" then
-        StaticPopup_Hide("SYNCLINE_STEP")
-        StaticPopup_Show("SYNCLINE_STEP", text .. "\n\n" .. L.OK_QUESTION, nil, { step = target })
+        ns.HideDialog("SYNCLINE_STEP")
+        ns.ShowDialog("SYNCLINE_STEP", text .. "\n\n" .. L.OK_QUESTION, { step = target })
     else
         GoToStep(target)
         Print(text)
     end
 end
 
-StaticPopupDialogs["SYNCLINE_STEP"] = {
+ns.Dialogs.SYNCLINE_STEP = {
     text = "%s",
     button1 = L.YES_STEP,
     button2 = L.NO,
@@ -981,7 +980,7 @@ StaticPopupDialogs["SYNCLINE_STEP"] = {
 }
 
 -- Leader: someone asks to skip a step
-StaticPopupDialogs["SYNCLINE_SKIPREQ"] = {
+ns.Dialogs.SYNCLINE_SKIPREQ = {
     text = "%s",
     button1 = L.SKIP_FOR_GROUP,
     button2 = L.NO,
@@ -1003,9 +1002,9 @@ local function OnSkipRequest(n, g, from, line)
     if not Same(Mine(), g) then return end   -- not my guide: nothing to skip
     local here = LocalStep(n, line)
     local risk = RiskText(SkipRisk(here))
-    StaticPopup_Hide("SYNCLINE_SKIPREQ")
-    StaticPopup_Show("SYNCLINE_SKIPREQ", L.SKIP_REQUEST_ASK:format(from, StepLabel(here))
-        .. (risk and ("\n\n" .. risk) or ""), nil, { step = here, line = line, from = from })
+    ns.HideDialog("SYNCLINE_SKIPREQ")
+    ns.ShowDialog("SYNCLINE_SKIPREQ", L.SKIP_REQUEST_ASK:format(from, StepLabel(here))
+        .. (risk and ("\n\n" .. risk) or ""), { step = here, line = line, from = from })
 end
 
 ---------------------------------------------------------------------------
@@ -1129,7 +1128,7 @@ local function ApplyRoute(text)
     Changed()
 end
 
-StaticPopupDialogs["SYNCLINE_ROUTE"] = {
+ns.Dialogs.SYNCLINE_ROUTE = {
     text = "%s",
     button1 = L.TAKE,
     button2 = L.NO,
@@ -1158,9 +1157,8 @@ local function OnLeaderRoute(text, from)
         return
     end
     if db.mode == "ask" then
-        StaticPopup_Hide("SYNCLINE_ROUTE")
-        StaticPopup_Show("SYNCLINE_ROUTE", L.ROUTE_ASK:format(from, table.concat(diff, ", ")), nil,
-            { route = text, from = from, diff = diff })
+        ns.HideDialog("SYNCLINE_ROUTE")
+        ns.ShowDialog("SYNCLINE_ROUTE", L.ROUTE_ASK:format(from, table.concat(diff, ", ")), { route = text, from = from, diff = diff })
     else
         ApplyRoute(text)
         Print(L.ROUTE_TAKEN, from, table.concat(diff, ", "))

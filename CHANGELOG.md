@@ -1,5 +1,10 @@
 # Syncline
 
+## 0.21.0
+- Fehler „Syncline tried to call the protected function PurchaseBankTab()“ (und ähnliche bei anderen Bestätigungsfenstern des Spiels) behoben: Syncline hat für seine Fragen Blizzards Popup-Fenster mitbenutzt und dabei Spuren hinterlassen; nutzte das Spiel dasselbe Fenster danach für einen Kauf, wurde der blockiert. Syncline hat jetzt eigene Fragefenster im Syncline-Look (Guide übernehmen, Vorschlag, Skip, Skip-Anfrage, Schritt, Routen-Einstellungen, Abbruch-Warnung, Update mit Link) und fasst Blizzards Popups nicht mehr an. Mehrere Fragen stapeln sich untereinander.
+- Die Update-Meldung in der Bildschirmmitte ist jetzt ein eigener Text statt des Schlachtzugswarnungs-Fensters des Spiels.
+- Tests prüfen, dass Syncline Blizzards Popups nicht benutzt.
+
 ## 0.20.2
 - Fehlende Quests: Schritte, die RestedXP nur unter einer Bedingung macht, zählen nicht mehr. Das betrifft Abgaben „nur wenn du die Quest hast“ (.isOnQuest, skipIfMissing) und Schritte, die erst gelten, wenn eine andere Quest abgegeben oder fertig ist. Solche optionalen Quests standen bisher fälschlich als „fehlend“ da.
 - Tooltip der fehlenden Quests erklärt genauer, was gemeint ist.

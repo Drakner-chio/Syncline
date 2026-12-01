@@ -21,6 +21,12 @@ end
 LoadAddonFile("Locale.lua")
 LoadAddonFile("GuideMap.lua")
 LoadAddonFile("Theme.lua")
+LoadAddonFile("Dialog.lua")
+-- note every question Syncline shows (POPUPS, as before)
+do
+    local show = ns.ShowDialog
+    ns.ShowDialog = function(w, t, d) POPUPS[#POPUPS + 1] = { which = w, text = t, data = d }; return show(w, t, d) end
+end
 LoadAddonFile("Core.lua")
 LoadAddonFile("XP.lua")
 LoadAddonFile("Missing.lua")
@@ -107,7 +113,7 @@ check(LOADS == loads, "no reload for the same guide")
 SlashCmdList.SYNCLINE("fragen")
 T.OnMessage("G^2^" .. D2 .. "^" .. EN .. "^06-10 Durotar", "Leader")
 check(#POPUPS == 1 and RXPCData.currentGuideName == "01-06 Durotar", "asks first")
-StaticPopupDialogs.SYNCLINE_SWITCH.OnAccept(nil, POPUPS[1].data)
+ns.Dialogs.SYNCLINE_SWITCH.OnAccept(nil, POPUPS[1].data)
 check(RXPCData.currentGuideName == "06-10 Durotar", "accept loads")
 SlashCmdList.SYNCLINE("auto")
 
@@ -116,7 +122,7 @@ local np = #POPUPS
 RXP:LoadGuide(GUIDES[DE .. "||01-06 Durotar"]); RunTimers()
 check(logHas("nicht mehr im Gruppen-Guide"), "left hint")
 check(#POPUPS == np + 1 and POPUPS[#POPUPS].which == "SYNCLINE_OFFER", "offer popup")
-StaticPopupDialogs.SYNCLINE_OFFER.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_OFFER.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(SENT[#SENT] == "P^2^" .. D1 .. "^" .. DE .. "^01-06 Durotar", "suggestion sent: " .. SENT[#SENT])
 check(logHas("Dem Leiter vorgeschlagen"), "suggest message")
 SlashCmdList.SYNCLINE("vorschlagen"); RunTimers()
@@ -162,19 +168,19 @@ np = #POPUPS
 T.OnMessage("P^2^" .. MAGE .. "^RestedXP Horde Mage AoE^12-17 The Barrens AoE", "Bob-Beansen")
 check(#POPUPS == np + 1 and POPUPS[#POPUPS].which == "SYNCLINE_SUGGEST", "leader gets suggestion popup")
 check(POPUPS[#POPUPS].text:find("12-17 Das Brachland AoE", 1, true), "popup in my language")
-StaticPopupDialogs.SYNCLINE_SUGGEST.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_SUGGEST.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(guide() == "RestedXP Horde Magier AoE / 12-17 Das Brachland AoE", "leader loaded it")
 check(logHas("Vorschlag von Bob übernommen"), "taken message")
 check(lastSent("G^") == "G^2^" .. MAGE .. "^RestedXP Horde Magier AoE^12-17 Das Brachland AoE", "sent to group: " .. SENT[#SENT])
 -- leader declines
 T.OnMessage("P^2^" .. D2 .. "^" .. EN .. "^06-10 Durotar", "Bob-Beansen")
-StaticPopupDialogs.SYNCLINE_SUGGEST.OnCancel(nil, POPUPS[#POPUPS].data, "clicked"); RunTimers()
+ns.Dialogs.SYNCLINE_SUGGEST.OnCancel(nil, POPUPS[#POPUPS].data, "clicked"); RunTimers()
 check(SENT[#SENT] == "N^2^Bob", "decline sent: " .. SENT[#SENT])
 check(guide() == "RestedXP Horde Magier AoE / 12-17 Das Brachland AoE", "declined keeps guide")
 -- in combat: taken afterwards
 STATE.combat = true
 T.OnMessage("P^2^" .. D2 .. "^" .. EN .. "^06-10 Durotar", "Bob-Beansen")
-StaticPopupDialogs.SYNCLINE_SUGGEST.OnAccept(nil, POPUPS[#POPUPS].data)
+ns.Dialogs.SYNCLINE_SUGGEST.OnAccept(nil, POPUPS[#POPUPS].data)
 check(logHas("wird nach dem Kampf übernommen"), "take later")
 STATE.combat = false; Fire("PLAYER_REGEN_ENABLED"); RunTimers()
 check(lastSent("G^") == "G^2^" .. D2 .. "^" .. DE .. "^06-10 Durotar", "sent after combat: " .. SENT[#SENT])
@@ -205,12 +211,12 @@ local np = #POPUPS
 T.OnMessage("R^2^4^" .. MAGE .. "^RestedXP Horde Mage AoE^12-17 The Barrens AoE", "Bob-Beansen")
 check(#POPUPS == np + 1 and POPUPS[#POPUPS].which == "SYNCLINE_SKIPREQ", "skip request popup")
 check(POPUPS[#POPUPS].text:find("Bob möchte", 1, true) and POPUPS[#POPUPS].text:find("Schritt 4", 1, true), "request text")
-StaticPopupDialogs.SYNCLINE_SKIPREQ.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_SKIPREQ.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(lastSent("K^") == "K^2^4^" .. MAGE .. MAGE_DE .. "^12", "request accepted: skip 4 for all")
 check(T.MyStep() == 6, "leader at 6 stays")
 -- declined
 T.OnMessage("R^2^4^" .. MAGE .. "^^", "Bob-Beansen")
-StaticPopupDialogs.SYNCLINE_SKIPREQ.OnCancel(nil, POPUPS[#POPUPS].data, "clicked"); RunTimers()
+ns.Dialogs.SYNCLINE_SKIPREQ.OnCancel(nil, POPUPS[#POPUPS].data, "clicked"); RunTimers()
 check(lastSent("N^") == "N^2^Bob^R", "decline: " .. tostring(lastSent("N^")))
 -- a request for another guide is ignored
 np = #POPUPS
@@ -243,7 +249,7 @@ check(T.MyStep() == 14, "after combat")
 SlashCmdList.SYNCLINE("fragen")
 T.OnMessage("K^2^14^" .. MAGE .. "^^", "Leader")
 check(T.MyStep() == 14 and POPUPS[#POPUPS].which == "SYNCLINE_STEP", "asks first")
-StaticPopupDialogs.SYNCLINE_STEP.OnAccept(nil, POPUPS[#POPUPS].data)
+ns.Dialogs.SYNCLINE_STEP.OnAccept(nil, POPUPS[#POPUPS].data)
 check(T.MyStep() == 15, "accepted")
 SlashCmdList.SYNCLINE("auto")
 -- switched off
@@ -348,7 +354,7 @@ SlashCmdList.SYNCLINE("fragen")
 T.OnMessage("W^2^a=0;r=1.00;x=1;g=1;f=0;d=DM,SFK,WC", "Leader"); RunTimers()
 check(P.enableXpStepSkipping == false and POPUPS[#POPUPS].which == "SYNCLINE_ROUTE", "asks first")
 check(POPUPS[#POPUPS].text:find("Überlevelte Schritte", 1, true), "popup says what differs")
-StaticPopupDialogs.SYNCLINE_ROUTE.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_ROUTE.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(P.enableXpStepSkipping == true, "accepted")
 SlashCmdList.SYNCLINE("auto")
 -- switched off
@@ -423,7 +429,7 @@ for _, m in ipairs(snap.members) do if m.name == "Fluffy-Shocks" then check(m.di
 -- Bob asks to skip his step 7 (line 24): the popup and the skip are about my step 8
 T.OnMessage("R^2^7^" .. MAGE .. "^^^24", "Bob Beansen")
 check(POPUPS[#POPUPS].text:find("Schritt 8", 1, true), "request shown as my step 8")
-StaticPopupDialogs.SYNCLINE_SKIPREQ.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_SKIPREQ.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(lastSent("K^") == "K^2^8^" .. MAGE .. MAGE_DE .. "^24", "skip by line: " .. tostring(lastSent("K^")))
 check(T.MyStep() == 9, "I was at it: moved on")
 
@@ -483,7 +489,7 @@ ns.Actions.SkipForGroup(); RunTimers()
 check(#POPUPS == np + 1 and POPUPS[#POPUPS].which == "SYNCLINE_SKIPRISK", "risky skip asks first")
 check(POPUPS[#POPUPS].text:find("Folgequest", 1, true), "popup shows the follow-ups")
 local k0 = lastSent("K^")
-StaticPopupDialogs.SYNCLINE_SKIPRISK.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
+ns.Dialogs.SYNCLINE_SKIPRISK.OnAccept(nil, POPUPS[#POPUPS].data); RunTimers()
 check(lastSent("K^") ~= k0 and lastSent("K^"):find("^K%^2%^2%^"), "skipped after OK: " .. tostring(lastSent("K^")))
 -- a safe step goes straight away
 RXP.SetStep(8); np = #POPUPS
@@ -974,7 +980,11 @@ do
     check(U.Newer("0.18.0", "0.17.3") and U.Newer("1.0", "0.99.9") and not U.Newer("0.17.3", "0.17.3")
         and not U.Newer("0.9.0", "0.10.0") and not U.Newer("dev", "0.1.0"), "version compare")
     local popups, notices = {}, {}
-    StaticPopup_Show = function(which, text) popups[#popups + 1] = text end
+    local showDialog = ns.ShowDialog
+    ns.ShowDialog = function(which, text, d)
+        if which == "SYNCLINE_UPDATE" then popups[#popups + 1] = text end
+        return showDialog(which, text, d)
+    end
     RaidWarningFrame = {}
     RaidNotice_AddMessage = function(_, text) notices[#notices + 1] = text end
     ns.db.newestSeen = nil
@@ -987,7 +997,8 @@ do
     T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^9.9.9", "Bob Beansen")
     ns.Update:Check()
     check(#popups == 1 and popups[1]:find("Bob hat Syncline 9.9.9 – du hast " .. ns.VERSION, 1, true), "update window: " .. tostring(popups[1]))
-    check(notices[1] and notices[1]:find("Update verfügbar: Syncline 9.9.9", 1, true), "in the middle of the screen")
+    check(ns.Update.shouted and ns.Update.shouted:find("Update verfügbar: Syncline 9.9.9", 1, true) and SynclineShout:IsShown(), "in the middle of the screen")
+    check(#notices == 0, "the game's raid warning frame stays untouched")
     check(SOUNDS[#SOUNDS] == SOUNDKIT.RAID_WARNING, "with a warning sound")
     local said = false for i = nlog + 1, #LOG do if LOG[i]:find("bitte updaten", 1, true) or LOG[i]:find("Bitte updaten", 1, true) then said = true end end
     check(said, "red line in the chat")
@@ -1017,7 +1028,7 @@ do
     ns.VERSION = mine
     T.OnMessage("S^2^" .. FP .. "^RestedXP Forever Guide (H)^43-44 Riverglades II^3^60^^" .. mine, "Bob Beansen")
     ns.Update:Check()
-    StaticPopup_Show, RaidNotice_AddMessage, RaidWarningFrame = nil, nil, nil
+    ns.ShowDialog, RaidNotice_AddMessage, RaidWarningFrame = showDialog, nil, nil
 end
 
 -- the window's columns
@@ -1093,6 +1104,30 @@ do
     check(hit, "a plain turn-in of a lost quest is missing")
     RXP.currentGuide, RXPCData.currentStep = keepGuide, keepStep
     ns.Missing:Scan()
+end
+
+-- Syncline's own question windows
+do
+    local got = {}
+    ns.Dialogs.SYNCLINE_TEST = { button1 = "Ja", button2 = "Nein", hasEditBox = true,
+        OnAccept = function(_, d) got[#got + 1] = "accept:" .. tostring(d) end,
+        OnCancel = function(_, d, why) got[#got + 1] = "cancel:" .. tostring(d) .. ":" .. tostring(why) end }
+    local f = ns.ShowDialog("SYNCLINE_TEST", "Frage?", 1)
+    check(f:IsShown() and f.editBox:IsShown() and f.b2:IsShown() and TextShown("Frage?"), "dialog shown")
+    f.b1:GetScript("OnClick")(f.b1)
+    check(got[1] == "accept:1" and not f:IsShown(), "yes: OnAccept with its data")
+    f = ns.ShowDialog("SYNCLINE_TEST", "Frage?", 2)
+    f.b2:GetScript("OnClick")(f.b2)
+    check(got[2] == "cancel:2:clicked", "no: OnCancel, clicked")
+    f = ns.ShowDialog("SYNCLINE_TEST", "Frage?", 3)
+    f:Hide()
+    check(got[3] == "cancel:3:escape", "Escape / ×: OnCancel, escape: " .. table.concat(got, " | "))
+    f = ns.ShowDialog("SYNCLINE_TEST", "Frage?", 4)
+    ns.ShowDialog("SYNCLINE_TEST", "Neue Frage?", 5)
+    check(#got == 3 and ns.DialogShown("SYNCLINE_TEST"), "replaced by a newer one: no answer for the old")
+    ns.HideDialog("SYNCLINE_TEST")
+    check(#got == 3 and not ns.DialogShown("SYNCLINE_TEST"), "hidden quietly")
+    ns.Dialogs.SYNCLINE_TEST = nil
 end
 
 -- popups open where there is room
@@ -1197,6 +1232,14 @@ check(SynclineMinimapButton:GetScript("OnUpdate"), "dragging")
 STATE.group = false; Fire("GROUP_ROSTER_UPDATE"); RunTimers()
 SlashCmdList.SYNCLINE(""); RunTimers()
 check(TextShown("Du bist in keiner Gruppe"), "not in group text")
+-- Blizzard's StaticPopup is never used (taint on the game's own popups)
+do
+    for _, file in ipairs({ "Core.lua", "Missing.lua", "Update.lua", "Share.lua", "Progress.lua", "Travel.lua",
+                            "Slack.lua", "XP.lua", "Blockers.lua", "GroupWindow.lua", "Dock.lua", "Options.lua", "Theme.lua" }) do
+        local fh = io.open(file); local src = fh:read("*a"); fh:close()
+        check(not src:find("StaticPopup", 1, true), file .. " uses Blizzard's StaticPopup")
+    end
+end
 -- no game global written (see LoadAddonFile)
 do
     local bad = {}

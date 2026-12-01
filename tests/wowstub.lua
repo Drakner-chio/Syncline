@@ -56,7 +56,13 @@ function Obj:GetScript(k) local sc = rawget(self, "scripts") return sc and sc[k]
 function Obj:SetText(t) rawset(self, "text", t) end
 function Obj:GetText() return rawget(self, "text") end
 function Obj:Show() rawset(self, "shown", true); local sc = rawget(self, "scripts"); local f = sc and sc.OnShow; if f then f(self) end end
-function Obj:Hide() rawset(self, "shown", false) end
+function Obj:Hide()
+    local was = rawget(self, "shown")
+    rawset(self, "shown", false)
+    -- like the game: OnHide when it was shown
+    local sc = rawget(self, "scripts"); local f = sc and sc.OnHide
+    if was and f then f(self) end
+end
 function Obj:IsShown() return rawget(self, "shown") and true or false end
 function Obj:SetShown(v) if v then self:Show() else self:Hide() end end
 function Obj:GetWidth() return 140 end

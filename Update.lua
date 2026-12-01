@@ -70,7 +70,7 @@ function U:Short()
     return L.UPDATE_SHORT:format(version or L["a newer version"])
 end
 
-StaticPopupDialogs.SYNCLINE_UPDATE = {
+ns.Dialogs.SYNCLINE_UPDATE = {
     text = "%s",
     button1 = OKAY or "OK",
     button2 = L["Remind me later"],
@@ -92,6 +92,30 @@ StaticPopupDialogs.SYNCLINE_UPDATE = {
     preferredIndex = 3,
 }
 
+local shout
+function U:Shout(text)
+    if not shout then
+        shout = CreateFrame("Frame", "SynclineShout", UIParent)
+        shout:SetSize(900, 60)
+        shout:SetPoint("TOP", UIParent, "TOP", 0, -220)
+        shout:SetFrameStrata("HIGH")
+        shout.text = shout:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+        shout.text:SetAllPoints()
+        shout.text:SetTextColor(1, 0.3, 0.15)
+        shout.text:SetShadowOffset(2, -2)
+    end
+    shout.text:SetText(text)
+    shout:SetAlpha(1)
+    shout:Show()
+    shout.until_ = (GetTime and GetTime() or 0) + 8
+    shout:SetScript("OnUpdate", function(self)
+        local left = self.until_ - GetTime()
+        if left <= 0 then self:Hide(); self:SetScript("OnUpdate", nil)
+        elseif left < 2 then self:SetAlpha(left / 2) end
+    end)
+    U.shouted = text
+end
+
 function U:Nag(force)
     local text = U:Text()
     if not text then return false end
@@ -99,14 +123,12 @@ function U:Nag(force)
     if not force and lastNag and now - lastNag < AGAIN then return false end
     if InCombatLockdown and InCombatLockdown() then pendingCombat = true; return false end
     lastNag = now
-    -- middle of the screen, like a raid warning
-    if RaidNotice_AddMessage and RaidWarningFrame then
-        pcall(RaidNotice_AddMessage, RaidWarningFrame, "Syncline: " .. U:Short(),
-            ChatTypeInfo and ChatTypeInfo.RAID_WARNING or { r = 1, g = 0.3, b = 0.1 })
-    end
+    -- middle of the screen, like a raid warning (our own text: the game's
+    -- raid warning frame stays untouched)
+    U:Shout("Syncline: " .. U:Short())
     if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.RAID_WARNING or 8959) end
     ns.Print("|cffff3333" .. text .. "|r")
-    if StaticPopup_Show then StaticPopup_Show("SYNCLINE_UPDATE", "|cffff3333Syncline|r\n\n" .. text .. "\n\n" .. L["Download (Ctrl+C to copy):"]) end
+    ns.ShowDialog("SYNCLINE_UPDATE", "|cffff3333Syncline|r\n\n" .. text .. "\n\n" .. L["Download (Ctrl+C to copy):"])
     return true
 end
 

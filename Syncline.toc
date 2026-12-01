@@ -18,6 +18,7 @@
 Locale.lua
 GuideMap.lua
 Theme.lua
+Dialog.lua
 Core.lua
 XP.lua
 Missing.lua

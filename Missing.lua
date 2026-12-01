@@ -240,7 +240,7 @@ end
 ---------------------------------------------------------------------------
 -- Warning before abandoning
 ---------------------------------------------------------------------------
-StaticPopupDialogs["SYNCLINE_ABANDON"] = {
+ns.Dialogs.SYNCLINE_ABANDON = {
     text = "%s",
     button1 = OKAY or "OK",
     timeout = 0,
@@ -263,8 +263,8 @@ function M:OnAbandon(id)
     end
     local text = L.ABANDON_WARN:format(name, table.concat(where, ", "))
     if ns.Print then ns.Print("|cffff6060" .. text:gsub("\n", " ") .. "|r") end
-    StaticPopup_Hide("SYNCLINE_ABANDON")
-    StaticPopup_Show("SYNCLINE_ABANDON", text)
+    ns.HideDialog("SYNCLINE_ABANDON")
+    ns.ShowDialog("SYNCLINE_ABANDON", text)
 end
 
 local function AbandonID()
