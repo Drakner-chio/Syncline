@@ -1,5 +1,9 @@
 # Syncline
 
+## 0.21.2
+- „Alle zu mir“ und Skip landeten bei den anderen auf dem falschen Schritt (oder taten nichts), und die Mitgliederliste zeigte falsche Abstände („=“ obwohl 14 Schritte auseinander): RestedXP baut Guides aus Teilen und bindet Abschnitte aus anderen Guides ein (#include, z. B. Gadgetzan). Deren Schritte tragen die Nummerierung ihres eigenen Guides; Syncline nahm durchgehend aufsteigende Zeilen an und blieb am ersten eingebundenen Schritt hängen. Jetzt wird jeder Schritt erst exakt gesucht (auch eingebundene) und nur sonst unter den eigenen Schritten des Guides.
+- Hat ein Mitglied eine andere Fassung des Guides, nutzt es beim Skip/„Alle zu mir“ die Schrittnummer statt der (dort bedeutungslosen) Zeile.
+
 ## 0.21.1
 - Update-Meldung: Der Download-Link steht sicher im Feld zum Kopieren (in 0.19/0.20 blieb das Feld im Blizzard-Popup der neuen Clients leer) und zusätzlich in der Chatzeile. Link direkt auf curseforge.com/wow/addons/syncline.
 

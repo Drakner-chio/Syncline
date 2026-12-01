@@ -1132,6 +1132,24 @@ do
     ns.Dialogs.SYNCLINE_TEST = nil
 end
 
+-- a guide with steps RestedXP includes from another guide (#include):
+-- their numbers are far off, but positions behind them must still work
+do
+    local base, other = 1000, 1000 + 123456789
+    local g = { group = DE, name = "Inc", guideId = base, steps = {
+        { stepId = base + 10 }, { stepId = base + 20 }, { stepId = base + 30 },
+        { stepId = other + 5 }, { stepId = other + 6 },        -- included from another guide
+        { stepId = base + 40 }, { stepId = base + 50 } } }
+    local keep = RXP.currentGuide
+    RXP.currentGuide = g
+    local IFL = T.IndexForLine
+    check(IFL(40) == 6, "own step after an included block: " .. tostring(IFL(40)))
+    check(IFL(123456789 + 6) == 5, "included step found exactly")
+    check(IFL(35) == 6, "a line I don't have: the next own step")
+    check(IFL(60) == 7, "beyond the end: the last own step")
+    RXP.currentGuide = keep
+end
+
 -- popups open where there is room
 do
     local T = ns.Theme

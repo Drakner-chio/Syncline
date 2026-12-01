@@ -400,6 +400,16 @@ local function Same(a, b)
     return ga ~= nil and ga == gb
 end
 
+-- Lines are only comparable within the same guide file: same id (or, with
+-- no ids, same group and name). Another version of the guide, matched by
+-- its quests, has other line numbers.
+local function SameFile(a, b)
+    if not a or not b then return false end
+    if a.id and b.id then return a.id == b.id end
+    return Key(a.group, a.name) == Key(b.group, b.name)
+end
+
+
 local function Mine()
     local group, name = CurrentGuide()
     if not group then return nil end
@@ -437,11 +447,24 @@ local function IndexForLine(line)
     local rxp = RXP()
     local guide = rxp and rxp.currentGuide
     if not line or not guide or not guide.steps or not tonumber(guide.guideId) then return end
-    local last
+    -- RestedXP builds the guide from parts: steps it includes from other
+    -- guides keep their own numbering, far off this guide's lines. They are
+    -- the same for everyone in this guide, so first look for the exact line
+    -- among all steps ...
+    local lines = {}
     for i, step in ipairs(guide.steps) do
         local l = tonumber(step.stepId) and (step.stepId - guide.guideId)
-        if l then
-            if l == line then return i, true end
+        lines[i] = l
+        if l == line then return i, true end
+    end
+    -- ... and only then for the next one, among this guide's own lines (a
+    -- step my route settings left out); included steps are no landmark
+    local own = function(l) return l and l >= 0 and l < 100000 end
+    if not own(line) then return nil end
+    local last
+    for i = 1, #guide.steps do
+        local l = lines[i]
+        if own(l) then
             if l > line then return i, false end
             last = i
         end
@@ -1266,7 +1289,8 @@ local function HandleMessage(text, sender)
         if not IsLeaderName(sender) then return end
         local n, g = tonumber(f[3]), Guide(4)
         if not n or not g or not Same(Mine(), g) then return end
-        OnLeaderStep(kind, n, who, tonumber(f[7]))
+        -- the leader's line only means something in the same guide file
+        OnLeaderStep(kind, n, who, SameFile(Mine(), g) and tonumber(f[7]) or nil)
     elseif kind == "W" then
         if not IsLeaderName(sender) or not f[3] then return end
         local st = statuses[who] or {}
@@ -1316,15 +1340,6 @@ local function GroupMembers()
         end
     end
     return out
-end
-
--- Lines are only comparable within the same guide file: same id (or, with
--- no ids, same group and name). Another version of the guide, matched by
--- its quests, has other line numbers.
-local function SameFile(a, b)
-    if not a or not b then return false end
-    if a.id and b.id then return a.id == b.id end
-    return Key(a.group, a.name) == Key(b.group, b.name)
 end
 
 -- Everything the overview shows:
