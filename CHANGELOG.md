@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.21.1
+- Update-Meldung: Der Download-Link steht sicher im Feld zum Kopieren (in 0.19/0.20 blieb das Feld im Blizzard-Popup der neuen Clients leer) und zusätzlich in der Chatzeile. Link direkt auf curseforge.com/wow/addons/syncline.
+
 ## 0.21.0
 - Fehler „Syncline tried to call the protected function PurchaseBankTab()“ (und ähnliche bei anderen Bestätigungsfenstern des Spiels) behoben: Syncline hat für seine Fragen Blizzards Popup-Fenster mitbenutzt und dabei Spuren hinterlassen; nutzte das Spiel dasselbe Fenster danach für einen Kauf, wurde der blockiert. Syncline hat jetzt eigene Fragefenster im Syncline-Look (Guide übernehmen, Vorschlag, Skip, Skip-Anfrage, Schritt, Routen-Einstellungen, Abbruch-Warnung, Update mit Link) und fasst Blizzards Popups nicht mehr an. Mehrere Fragen stapeln sich untereinander.
 - Die Update-Meldung in der Bildschirmmitte ist jetzt ein eigener Text statt des Schlachtzugswarnungs-Fensters des Spiels.

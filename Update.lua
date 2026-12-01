@@ -14,7 +14,7 @@ local L = ns.L
 local U = {}
 ns.Update = U
 
-U.URL = "https://www.curseforge.com/projects/1833016"
+U.URL = "https://www.curseforge.com/wow/addons/syncline"
 local AGAIN = 15 * 60
 local lastNag, pendingCombat = nil, false
 
@@ -127,7 +127,7 @@ function U:Nag(force)
     -- raid warning frame stays untouched)
     U:Shout("Syncline: " .. U:Short())
     if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.RAID_WARNING or 8959) end
-    ns.Print("|cffff3333" .. text .. "|r")
+    ns.Print("|cffff3333" .. text .. "|r " .. U.URL)
     ns.ShowDialog("SYNCLINE_UPDATE", "|cffff3333Syncline|r\n\n" .. text .. "\n\n" .. L["Download (Ctrl+C to copy):"])
     return true
 end

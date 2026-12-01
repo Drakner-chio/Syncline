@@ -1000,6 +1000,8 @@ do
     check(ns.Update.shouted and ns.Update.shouted:find("Update verfügbar: Syncline 9.9.9", 1, true) and SynclineShout:IsShown(), "in the middle of the screen")
     check(#notices == 0, "the game's raid warning frame stays untouched")
     check(SOUNDS[#SOUNDS] == SOUNDKIT.RAID_WARNING, "with a warning sound")
+    local upd = _G["SynclineDialog_SYNCLINE_UPDATE"]
+    check(upd and upd:IsShown() and upd.editBox:GetText() == "https://www.curseforge.com/wow/addons/syncline", "download link in the box to copy")
     local said = false for i = nlog + 1, #LOG do if LOG[i]:find("bitte updaten", 1, true) or LOG[i]:find("Bitte updaten", 1, true) then said = true end end
     check(said, "red line in the chat")
     -- not again right away, but again after 15 minutes
