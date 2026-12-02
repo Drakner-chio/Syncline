@@ -637,10 +637,17 @@ OBJECTIVES[101] = { { numFulfilled = 8, numRequired = 8, finished = true } }
 COMPLETE[101] = true
 Pr:Scan()
 local nlog2 = #LOG
+local nsound = #SOUNDS
+-- Bob is further back in the guide and doesn't report the quest (yet):
+-- I'm done, Fluffy is done, but not everyone
+T.OnMessage("O^2^", "Bob Beansen")
 T.OnMessage("O^2^101=8/8!", "Fluffy-Shocks")
+local early = 0 for i = nlog2 + 1, #LOG do if LOG[i]:find("Alle sind fertig mit Die Spur der Räuber", 1, true) then early = early + 1 end end
+check(early == 0 and not Pr:AllDone(101), "Bob is still behind: not everyone is done")
+T.OnMessage("O^2^101=8/8!", "Bob Beansen")
 T.OnMessage("O^2^101=8/8!", "Fluffy-Shocks")
 local done = 0 for i = nlog2 + 1, #LOG do if LOG[i]:find("Alle sind fertig mit Die Spur der Räuber", 1, true) then done = done + 1 end end
-check(done == 1 and SOUNDS[#SOUNDS] == 1, "everyone done, once, with a sound: " .. done)
+check(done == 1 and #SOUNDS == nsound, "everyone done, once, without a sound: " .. done)
 COMPLETE[101] = nil; OBJECTIVES[101] = nil
 
 ---------------------------------------------------------------------------

@@ -125,24 +125,31 @@ function P:Quests()
 end
 
 -- everyone with Syncline who is on quest q: is everyone done?
-function P:AllDone(q)
+-- Everyone done with q? "Everyone" is everyone in the group who has
+-- Syncline and is in the group guide: whoever hasn't reported q as complete
+-- (still further back in the guide, so not at this step yet) isn't done.
+-- Players without Syncline can't tell, so they don't count.
+function P:AllDone(q, snap)
+    snap = snap or (ns.Snapshot and ns.Snapshot())
     local n, done = 0, 0
-    local function count(p)
-        if p then n = n + 1; if p.complete then done = done + 1 end end
+    for _, m in ipairs(snap and snap.members or {}) do
+        if m.state == "same" and m.connected ~= false then
+            n = n + 1
+            local p = P:Get(m.name, m.me, q)
+            if p and p.complete then done = done + 1 end
+        end
     end
-    count(mine[q])
-    for _, t in pairs(others) do count(t[q]) end
     return n >= 2 and done == n, n
 end
 
 function P:CheckAllDone()
     if not ns.db or not ns.db.questProgress then return end
+    local snap = ns.Snapshot and ns.Snapshot()
     for _, q in ipairs(P:Quests()) do
-        local all = P:AllDone(q)
+        local all = P:AllDone(q, snap)
         if all and not announced[q] then
             announced[q] = true
             if ns.Print then ns.Print("|cff5cd97a" .. L.ALL_DONE:format(ns.QuestName and ns.QuestName(q) or ("#" .. q)) .. "|r") end
-            if PlaySound and SOUNDKIT and SOUNDKIT.READY_CHECK then pcall(PlaySound, SOUNDKIT.READY_CHECK) end
         elseif not all then
             announced[q] = nil
         end
