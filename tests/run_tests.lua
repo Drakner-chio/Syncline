@@ -1151,6 +1151,16 @@ do
     RXP.currentGuide = keep
 end
 
+-- the pink hammer
+do
+    local r = ns.GroupWindow.robert
+    check(r ~= nil, "pink hammer in the group window")
+    r:GetScript("OnEnter")(r)
+    local said = false for _, t in ipairs(TOOLTIP) do if t == "Robert" then said = true end end
+    check(said, "hover: Robert")
+    r:GetScript("OnLeave")(r)
+end
+
 -- popups open where there is room
 do
     local T = ns.Theme

@@ -980,6 +980,30 @@ local function Build()
     hint:SetPoint("BOTTOMLEFT", PAD + 2, 12)
     frame.hint = hint
 
+    -- a little pink paladin hammer, bottom right. Hover it.
+    local robert = CreateFrame("Frame", nil, frame)
+    robert:SetSize(14, 14)
+    robert:SetPoint("BOTTOMRIGHT", -PAD - 2, 10)
+    robert.icon = robert:CreateTexture(nil, "ARTWORK")
+    robert.icon:SetAllPoints()
+    robert.icon:SetTexture("Interface\\Icons\\Spell_Holy_SealOfMight")   -- Hammer of Justice
+    robert.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    robert.icon:SetDesaturated(true)
+    robert.icon:SetVertexColor(1, 0.45, 0.78)
+    robert:SetAlpha(0.7)
+    robert:EnableMouse(true)
+    robert:SetScript("OnEnter", function(self)
+        self:SetAlpha(1)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("Robert", 1, 0.45, 0.78)
+        GameTooltip:Show()
+    end)
+    robert:SetScript("OnLeave", function(self)
+        self:SetAlpha(0.7)
+        GameTooltip:Hide()
+    end)
+    W.robert = robert
+
     W.frames = { guide = guideCard, summary = summaryCard, members = membersCard }
     W.buttons = buttons
     frame:SetScript("OnShow", function() W:Refresh() end)
