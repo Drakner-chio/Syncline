@@ -20,6 +20,7 @@ GuideMap.lua
 Theme.lua
 Dialog.lua
 Core.lua
+API.lua
 XP.lua
 Missing.lua
 Blockers.lua

@@ -42,6 +42,28 @@ The CurseForge description lives in [`docs/curseforge.md`](docs/curseforge.md).
 - Minimap button (left click: group window, right click: settings, drag to move), an entry in the minimap's addon menu, key bindings for skip and the group window.
 - Settings in Syncline's own window, also under *Options → AddOns → Syncline*. Every part can be switched off.
 
+## For addon authors: `SynclineAPI`
+
+Other addons can use Syncline as their way into the group: send and receive messages over Syncline's channel, show a card in the group window and lines in the strip (drawn by Syncline in its own look, switchable in the views and the cog menu), and ask who leads, who is in the group and which guide runs.
+
+```lua
+local api = SynclineAPI
+if api and api.VERSION >= 1 then
+    api.Register("MyAddon", {
+        title = "My addon",
+        onMessage = function(sender, payload) end,  -- a group member's message
+        onRequest = function() end,                 -- someone joined or reloaded: send your state again
+        rows = function(snap) return { { text = "...", tip = { "Title", "line" }, onClick = fn } } end,
+        dock = function(snap) return { { text = "...", tip = "...", onClick = fn } } end,
+        views = { full = true, quests = true },     -- group-window views that show the card
+    })
+    api.Send("MyAddon", "payload", "slot")          -- waits for the end of combat; a newer message
+                                                    -- in the same slot replaces a waiting one
+end
+```
+
+Also: `api.InGroup()`, `api.IsLeader()`, `api.Members()`, `api.GroupGuide()`, `api.MyGuide()`, `api.MaxPayload(name)`, `api.Changed()`. Messages travel as `A^2^<addon>^<payload>`; payloads may contain `^`, but no line breaks or `|`. Details in [`API.lua`](API.lua).
+
 ## Mixed client languages
 
 RestedXP loads its guides in the client's language, and their names differ: *RestedXP Forever Guide (H) · 12-17 The Barrens* on an English client is *RestedXP Forever Route (H) · 12-17 Das Brachland* on a German one. Syncline never sends names alone:

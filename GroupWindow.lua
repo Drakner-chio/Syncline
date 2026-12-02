@@ -60,22 +60,35 @@ function W:View(role)
     return ROLE_DEFAULT[role]
 end
 
+-- plugin cards (API.lua): shown in the views the plugin names
+local plugins = {}   -- [section key] = plugin
+
+local function PresetShows(v, key)
+    local p = plugins[key]
+    if p then return p.views[v] and true or false end
+    return PRESETS[v][key] and true or false
+end
+
 function W:Shows(key, role)
     role = role or W:Role()
     local v = W:View(role)
     if v == "custom" then
         local c = ns.db["custom" .. role]
-        if type(c) == "table" then return c[key] and true or false end
+        if type(c) == "table" then
+            -- a plugin added after the view was made custom follows its default
+            if c[key] == nil and plugins[key] then return PresetShows(ROLE_DEFAULT[role], key) end
+            return c[key] and true or false
+        end
         v = ROLE_DEFAULT[role]
     end
-    return PRESETS[v][key] and true or false
+    return PresetShows(v, key)
 end
 
 function W:SetView(role, v)
     ns.db["view" .. role] = v
     if v == "custom" and type(ns.db["custom" .. role]) ~= "table" then
         local c = {}
-        for _, k in ipairs(W.SECTIONS) do c[k] = PRESETS[ROLE_DEFAULT[role]][k] and true or false end
+        for _, k in ipairs(W.SECTIONS) do c[k] = PresetShows(ROLE_DEFAULT[role], k) end
         ns.db["custom" .. role] = c
     end
     W:Refresh()
@@ -744,6 +757,83 @@ local function HeadIcon(anchor, texture, tip, onClick)
     return b
 end
 
+---------------------------------------------------------------------------
+-- A plugin's card: rows of text from the plugin (API.lua)
+---------------------------------------------------------------------------
+local PLUGIN_ROWS = 8
+
+local function PluginModule(p)
+    local mod = { plugin = p }
+    local card, rowFrames
+    function mod:Attach(parent, x, width)
+        card = T.Card(parent, p.title, x, 0, width, 100)
+        rowFrames = {}
+        for i = 1, PLUGIN_ROWS do
+            local r = CreateFrame("Button", nil, card)
+            r:SetSize(width - 2, ROW_H)
+            r:SetPoint("TOPLEFT", 1, -30 - (i - 1) * ROW_H)
+            r.text = T.Text(r, "", 12, C.text, true)
+            r.text:SetPoint("LEFT", 14, 0)
+            r.text:SetPoint("RIGHT", -10, 0)
+            r.text:SetWordWrap(false)
+            r:SetScript("OnClick", function(self)
+                if self.onClick then pcall(self.onClick) end
+            end)
+            r:SetScript("OnEnter", function(self)
+                if not self.tip then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                local tip = type(self.tip) == "table" and self.tip or { self.tip }
+                for j, line in ipairs(tip) do
+                    if j == 1 then GameTooltip:AddLine(tostring(line))
+                    else GameTooltip:AddLine(tostring(line), 1, 1, 1, true) end
+                end
+                GameTooltip:Show()
+            end)
+            r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            rowFrames[i] = r
+        end
+        return card
+    end
+    function mod:Layout(y, snap)
+        if not card then return 0 end
+        local rows = ns.Plugins.Rows(p, snap)
+        local shown = 0
+        for i, r in ipairs(rowFrames) do
+            local row = rows[i]
+            if type(row) == "table" and row.text then
+                shown = i
+                r.text:SetText(tostring(row.text))
+                r.tip, r.onClick = row.tip, row.onClick
+                r:Show()
+            else
+                r.tip, r.onClick = nil, nil
+                r:Hide()
+            end
+        end
+        if shown == 0 then card:Hide(); return 0 end
+        card:Show()
+        local h = 30 + shown * ROW_H + 10
+        card:SetHeight(h)
+        return h
+    end
+    return mod
+end
+
+function W:AddPlugin(p)
+    local fresh = not plugins[p.key]
+    plugins[p.key] = p
+    SECTION_LABEL[p.key] = p.title
+    if fresh then W.SECTIONS[#W.SECTIONS + 1] = p.key end
+    -- window already built: add the card now
+    if frame and fresh then
+        local mod = PluginModule(p)
+        local card = mod:Attach(frame, PAD, CW)
+        if card then Foldable(card, p.key) end
+        W.cards[#W.cards + 1] = { key = p.key, mod = mod, card = card }
+        W:Refresh()
+    end
+end
+
 local function Build()
     frame = T.Window("SynclineGroupFrame", "Group", W_WIDTH, 300, "groupPos")
     frame:RestorePosition("CENTER", 0, 120)
@@ -877,7 +967,7 @@ local function Build()
     -- the helper cards; each hides itself when it has nothing
     W.cards = {}
     for _, key in ipairs(W.SECTIONS) do
-        local mod = MODULE[key] and ns[MODULE[key]]
+        local mod = (MODULE[key] and ns[MODULE[key]]) or (plugins[key] and PluginModule(plugins[key]))
         if mod then
             local card = mod:Attach(frame, PAD, CW)
             if card then Foldable(card, key) end

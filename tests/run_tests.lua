@@ -28,6 +28,7 @@ do
     ns.ShowDialog = function(w, t, d) POPUPS[#POPUPS + 1] = { which = w, text = t, data = d }; return show(w, t, d) end
 end
 LoadAddonFile("Core.lua")
+LoadAddonFile("API.lua")
 LoadAddonFile("XP.lua")
 LoadAddonFile("Missing.lua")
 LoadAddonFile("Blockers.lua")
@@ -1255,11 +1256,74 @@ check(TextShown("Du bist in keiner Gruppe"), "not in group text")
 -- Blizzard's StaticPopup is never used (taint on the game's own popups)
 do
     for _, file in ipairs({ "Core.lua", "Missing.lua", "Update.lua", "Share.lua", "Progress.lua", "Travel.lua",
-                            "Slack.lua", "XP.lua", "Blockers.lua", "GroupWindow.lua", "Dock.lua", "Options.lua", "Theme.lua" }) do
+                            "Slack.lua", "XP.lua", "Blockers.lua", "GroupWindow.lua", "Dock.lua", "Options.lua", "Theme.lua", "API.lua" }) do
         local fh = io.open(file); local src = fh:read("*a"); fh:close()
         check(not src:find("StaticPopup", 1, true), file .. " uses Blizzard's StaticPopup")
     end
 end
+-- plugin interface (API.lua)
+do
+    STATE.group, STATE.combat = true, false
+    local api = SynclineAPI
+    check(api and api.VERSION == 1, "SynclineAPI is there")
+    check(not api.Register("bad name", {}) and not api.Register("X", nil), "invalid registrations refused")
+    local got, asked = {}, 0
+    local rows = { { text = "Bob: 2 Vorquests fehlen", tip = { "Sideline", "Quest A", "Quest B" } } }
+    check(api.Register("Sideline", {
+        title = "Side quests",
+        onMessage = function(sender, payload) got[#got + 1] = sender .. "=" .. payload end,
+        onRequest = function() asked = asked + 1 end,
+        rows = function() return rows end,
+        dock = function() return { { text = "Sideline: 3 Quests in der Nähe", tip = { "a", "b" }, onClick = function() error("boom") end } } end,
+    }), "plugin registered")
+    -- sending: A^<protocol>^<plugin>^<payload>, one waiting message per plugin
+    STATE.combat = true
+    check(api.Send("Sideline", "g^1,2,3") and api.Send("Sideline", "g^4"), "queued")
+    STATE.combat = false
+    Fire("PLAYER_REGEN_ENABLED"); RunTimers()
+    local mine = 0
+    for _, t in ipairs(SENT) do if t:find("^A%^2%^Sideline%^") then mine = mine + 1 end end
+    check(mine == 1 and lastSent("A^2^Sideline") == "A^2^Sideline^g^4", "newest payload sent once: " .. tostring(lastSent("A^2^Sideline")))
+    -- different slots wait side by side
+    STATE.combat = true
+    check(api.Send("Sideline", "s^1", "s") and api.Send("Sideline", "n^5", "n") and api.Send("Sideline", "s^2", "s"), "slots queued")
+    STATE.combat = false
+    local before = #SENT
+    Fire("PLAYER_REGEN_ENABLED"); RunTimers()
+    local got2 = {}
+    for i = before + 1, #SENT do got2[#got2 + 1] = SENT[i] end
+    local joined = table.concat(got2, " ")
+    check(joined:find("A^2^Sideline^n^5", 1, true) and joined:find("A^2^Sideline^s^2", 1, true)
+        and not joined:find("A^2^Sideline^s^1", 1, true), "one per slot: " .. joined)
+    check(not api.Send("Sideline", "a|cffff0000b") and not api.Send("Sideline", "a\nb"), "no escapes or line breaks")
+    check(not api.Send("Sideline", string.rep("x", api.MaxPayload("Sideline") + 1)), "too long refused")
+    check(api.Send("Sideline", string.rep("x", api.MaxPayload("Sideline"))), "longest payload fits")
+    check(not api.Send("Unknown", "x"), "unregistered plugin can't send")
+    -- receiving, ^ inside the payload kept
+    T.OnMessage("A^2^Sideline^m^12^a^b", "Bob-Beansen")
+    T.OnMessage("A^2^Other^x", "Bob-Beansen")
+    check(#got == 1 and got[1] == "Bob=m^12^a^b", "payload to the plugin: " .. tostring(got[1]))
+    -- someone asks for everything: the plugin is asked too
+    T.OnMessage("Q^2", "Bob-Beansen"); RunTimers()
+    check(asked >= 1, "onRequest on Q")
+    -- queries
+    check(api.InGroup() and type(api.Members()) == "table" and #api.Members() >= 2, "members")
+    check(api.GroupGuide() and api.GroupGuide().name, "group guide")
+    -- group window card and strip line
+    check(GW:Shows("p:Sideline", "Leader"), "card shown in the full view")
+    ns.GroupWindow:Refresh()
+    check(TextShown("Bob: 2 Vorquests fehlen"), "card row drawn")
+    GW:SetView("Member", "compact")
+    check(not GW:Shows("p:Sideline", "Member"), "not in compact by default")
+    local found
+    for _, l in ipairs(ns.Dock:Lines(ns.Snapshot())) do
+        if l.text == "Sideline: 3 Quests in der Nähe" then found = l end
+    end
+    check(found and found.tip == "a\nb", "strip line with tooltip")
+    check(pcall(found.onClick), "a plugin's error in a click does not break Syncline")
+    check(api.Changed() == nil, "Changed")
+end
+
 -- no game global written (see LoadAddonFile)
 do
     local bad = {}

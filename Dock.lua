@@ -50,6 +50,18 @@ function D:Shows(key)
     return LINE_DEFAULT[key] and true or false
 end
 
+-- plugin lines (API.lua): listed after Syncline's own, before the buttons
+local pluginKeys = {}   -- [line key] = plugin
+function D:AddPlugin(p)
+    if not pluginKeys[p.key] then
+        table.insert(D.LINES, #D.LINES, p.key)   -- "buttons" stays last
+    end
+    pluginKeys[p.key] = p
+    LINE_LABEL[p.key] = p.title
+    LINE_DEFAULT[p.key] = p.dockDefault and true or false
+    if dock then D:Refresh() end
+end
+
 function D:SetLine(key, on)
     if type(ns.db.dockLines) ~= "table" then ns.db.dockLines = {} end
     ns.db.dockLines[key] = on and true or false
@@ -393,6 +405,19 @@ function D:Lines(snap)
         local r = SL:Ranking()[1]
         if r and r.waited > 0 then
             add(Hexed(C.accent, L["Slack meter"]) .. ": |cff" .. T.ClassHex(r.class) .. r.name .. "|r " .. Hexed(C.warn, SL.Clock(r.waited)))
+        end
+    end
+
+    for _, key in ipairs(D.LINES) do
+        local p = pluginKeys[key]
+        if p and D:Shows(key) then
+            for _, line in ipairs(ns.Plugins.DockLines(p, snap)) do
+                if type(line) == "table" and line.text then
+                    local tip = type(line.tip) == "table" and table.concat(line.tip, "\n") or line.tip
+                    local click = type(line.onClick) == "function" and function() pcall(line.onClick) end or nil
+                    add(tostring(line.text), click, tip and tostring(tip))
+                end
+            end
         end
     end
 

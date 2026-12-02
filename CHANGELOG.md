@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.22.0
+- Schnittstelle für andere Addons (`SynclineAPI`): Ein Addon kann über Syncline Nachrichten an die Gruppe schicken und empfangen, eine eigene Karte im Gruppenfenster und eigene Zeilen in der Leiste am RestedXP-Fenster zeigen (im Syncline-Look, in den Ansichten und im Zahnrad-Menü schaltbar) und abfragen, wer Leiter ist, wer in der Gruppe ist und welcher Guide läuft. Als Erstes nutzt das Sideline. Ältere Syncline-Versionen ignorieren diese Nachrichten, das Protokoll bleibt gleich.
+
 ## 0.21.2
 - „Alle zu mir“ und Skip landeten bei den anderen auf dem falschen Schritt (oder taten nichts), und die Mitgliederliste zeigte falsche Abstände („=“ obwohl 14 Schritte auseinander): RestedXP baut Guides aus Teilen und bindet Abschnitte aus anderen Guides ein (#include, z. B. Gadgetzan). Deren Schritte tragen die Nummerierung ihres eigenen Guides; Syncline nahm durchgehend aufsteigende Zeilen an und blieb am ersten eingebundenen Schritt hängen. Jetzt wird jeder Schritt erst exakt gesucht (auch eingebundene) und nur sonst unter den eigenen Schritten des Guides.
 - Hat ein Mitglied eine andere Fassung des Guides, nutzt es beim Skip/„Alle zu mir“ die Schrittnummer statt der (dort bedeutungslosen) Zeile.

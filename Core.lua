@@ -654,16 +654,19 @@ local function Pump()
     end
 end
 
--- A newer message of the same kind replaces one that is still waiting
-local function Queue(kind, ...)
+-- A newer message of the same kind (or key) replaces one that is still waiting
+local function QueueKeyed(key, kind, ...)
     local text = table.concat({ kind, PROTOCOL, ... }, SEP)
-    if #text > 255 then return end
+    if #text > 255 then return false end
     for i = #queue, 1, -1 do
-        if queue[i].kind == kind then table.remove(queue, i) end
+        if queue[i].kind == key then table.remove(queue, i) end
     end
-    queue[#queue + 1] = { kind = kind, text = text }
+    queue[#queue + 1] = { kind = key, text = text }
     if not pumping then Pump() end
+    return true
 end
+
+local function Queue(kind, ...) return QueueKeyed(kind, kind, ...) end
 
 local function GuideFields(g)
     if not g then return "", "", "" end
@@ -673,6 +676,9 @@ local function GuideFields(g)
 end
 
 ns.Send = function(kind, ...) Queue(kind, ...) end
+-- for API.lua: plugin messages, one waiting message per plugin and key
+ns.SendKeyed = function(key, kind, ...) return QueueKeyed(key, kind, ...) end
+ns.MAX_MESSAGE = 255
 
 local function SendStatus()
     if not GroupChannel() then return end
@@ -1260,6 +1266,7 @@ local function HandleMessage(text, sender)
         Debounce("share", 2.4, function() if ns.Share then ns.Share:Send(true) end end)
         Debounce("progress", 2.7, function() if ns.Progress then ns.Progress:Send(true) end end)
         Debounce("travel", 3.0, function() if ns.Travel then ns.Travel:Send(true) end end)
+        Debounce("plugins", 3.3, function() if ns.Plugins then ns.Plugins.Request() end end)
     elseif kind == "S" then
         local st = Guide() or {}
         st.step, st.total, st.line = tonumber(f[6]), tonumber(f[7]), tonumber(f[8])
@@ -1279,6 +1286,12 @@ local function HandleMessage(text, sender)
         if ns.Missing then ns.Missing:OnMessage(who, f) end
     elseif kind == "X" then
         if ns.XP then ns.XP:OnMessage(who, f) end
+    elseif kind == "A" then
+        -- another addon's message through Syncline (API.lua):
+        -- A^<protocol>^<plugin>^<payload, may contain ^>
+        if ns.Plugins and f[3] then
+            ns.Plugins.Dispatch(f[3], table.concat(f, SEP, 4), who)
+        end
     elseif kind == "T" then
         local st = statuses[who] or {}
         if st.protocol then return end
@@ -1345,6 +1358,15 @@ end
 -- Everything the overview shows:
 -- { inGroup, isLeader, target = label or nil,
 --   members = { { name, class, lead, me, state = "same"|"other"|"unknown"|"old"|"newer", guide } } }
+-- for API.lua
+ns.Core = {
+    InGroup = function() return GroupChannel() ~= nil end,
+    IsLeader = function() return IsLeader() end,
+    MyGuide = function() return Mine() end,
+    GroupGuide = function() return IsLeader() and Mine() or leaderGuide end,
+    GuideLabel = function(g) return g and GuideLabel(g) end,
+}
+
 function ns.Snapshot()
     local snap = { inGroup = GroupChannel() ~= nil, isLeader = IsLeader(), members = {} }
     if not snap.inGroup then
