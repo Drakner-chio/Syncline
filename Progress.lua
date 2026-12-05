@@ -133,7 +133,11 @@ function P:AllDone(q, snap)
     snap = snap or (ns.Snapshot and ns.Snapshot())
     local n, done = 0, 0
     for _, m in ipairs(snap and snap.members or {}) do
-        if m.state == "same" and m.connected ~= false then
+        -- everyone with Syncline counts: a known status, or progress sent
+        -- before. A status that is unknown for a moment (reload, loading
+        -- screen) doesn't drop a player from "everyone".
+        local hasSyncline = m.me or (m.state and m.state ~= "unknown") or others[Bare(m.name)] ~= nil
+        if hasSyncline and m.connected ~= false then
             n = n + 1
             local p = P:Get(m.name, m.me, q)
             if p and p.complete then done = done + 1 end
@@ -150,9 +154,7 @@ function P:CheckAllDone()
         if all and not announced[q] then
             announced[q] = true
             if ns.Print then ns.Print("|cff5cd97a" .. L.ALL_DONE:format(ns.QuestName and ns.QuestName(q) or ("#" .. q)) .. "|r") end
-        elseif not all then
-            announced[q] = nil
-        end
+        end   -- once per quest: no second time after a flicker
     end
 end
 

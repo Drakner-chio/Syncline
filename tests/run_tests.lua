@@ -644,6 +644,23 @@ T.OnMessage("O^2^", "Bob Beansen")
 T.OnMessage("O^2^101=8/8!", "Fluffy-Shocks")
 local early = 0 for i = nlog2 + 1, #LOG do if LOG[i]:find("Alle sind fertig mit Die Spur der Räuber", 1, true) then early = early + 1 end end
 check(early == 0 and not Pr:AllDone(101), "Bob is still behind: not everyone is done")
+-- Bob's status unknown for a moment (reload, loading screen): he still counts
+local bobKey, bobStatus
+for k, v in pairs(T.statuses) do if tostring(k):find("^Bob") then bobKey, bobStatus = k, v end end
+local fluffyKey, fluffyStatus
+for k, v in pairs(T.statuses) do if tostring(k):find("^Fluffy") then fluffyKey, fluffyStatus = k, v end end
+do  -- Fluffy in the group guide too
+    local my = T.Mine()
+    T.OnMessage("S^2^" .. (my.id or "") .. "^" .. (my.group or "") .. "^" .. (my.name or "") .. "^4^20^", "Fluffy-Shocks")
+end
+T.statuses[bobKey] = nil
+local states = {} for _, m in ipairs(ns.Snapshot().members) do states[#states + 1] = tostring(m.state) end
+check(table.concat(states, ",") == "same,unknown,same", "setup: me and Fluffy in the guide, Bob unknown: " .. table.concat(states, ","))
+T.OnMessage("O^2^101=8/8!", "Fluffy-Shocks")
+local flicker = 0 for i = nlog2 + 1, #LOG do if LOG[i]:find("Alle sind fertig mit Die Spur der Räuber", 1, true) then flicker = flicker + 1 end end
+check(flicker == 0 and not Pr:AllDone(101), "Bob's status gone for a moment: still not everyone")
+T.statuses[bobKey] = bobStatus
+T.statuses[fluffyKey] = fluffyStatus
 T.OnMessage("O^2^101=8/8!", "Bob Beansen")
 T.OnMessage("O^2^101=8/8!", "Fluffy-Shocks")
 local done = 0 for i = nlog2 + 1, #LOG do if LOG[i]:find("Alle sind fertig mit Die Spur der Räuber", 1, true) then done = done + 1 end end

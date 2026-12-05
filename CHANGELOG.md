@@ -1,5 +1,9 @@
 # Syncline
 
+## 0.22.1
+- „Alle sind fertig mit …“ kam immer noch zu früh: War der Status eines Mitspielers kurz unbekannt (nach /reload, Ladebildschirm, Zonenwechsel), fiel er aus „alle“ heraus. Jetzt zählt jeder in der Gruppe, der Syncline hat (bekannter Status oder schon einmal Fortschritt geschickt); wer die Quest nicht als fertig meldet, ist nicht fertig.
+- Die Meldung kommt pro Quest nur einmal.
+
 ## 0.22.0
 - Schnittstelle für andere Addons (`SynclineAPI`): Ein Addon kann über Syncline Nachrichten an die Gruppe schicken und empfangen, eine eigene Karte im Gruppenfenster und eigene Zeilen in der Leiste am RestedXP-Fenster zeigen (im Syncline-Look, in den Ansichten und im Zahnrad-Menü schaltbar) und abfragen, wer Leiter ist, wer in der Gruppe ist und welcher Guide läuft. Als Erstes nutzt das Sideline. Ältere Syncline-Versionen ignorieren diese Nachrichten, das Protokoll bleibt gleich.
 - „Alle sind fertig mit …“ kam zu früh: Gezählt wurden nur Spieler, die die Quest im aktuellen Schritt haben; wer im Guide noch weiter hinten stand, fiel aus der Rechnung. Jetzt zählt jeder in der Gruppe mit Syncline im Gruppenguide; wer die Quest nicht als fertig meldet, ist nicht fertig.
