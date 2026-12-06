@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.22.2
+- Fenster liegen sauber übereinander: Neben einem anderen Addon-Fenster (z. B. Sideline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.
+
 ## 0.22.1
 - „Alle sind fertig mit …“ kam immer noch zu früh: War der Status eines Mitspielers kurz unbekannt (nach /reload, Ladebildschirm, Zonenwechsel), fiel er aus „alle“ heraus. Jetzt zählt jeder in der Gruppe, der Syncline hat (bekannter Status oder schon einmal Fortschritt geschickt); wer die Quest nicht als fertig meldet, ist nicht fertig.
 - Die Meldung kommt pro Quest nur einmal.
