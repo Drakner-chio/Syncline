@@ -21,6 +21,7 @@ local W_WIDTH, PAD, ROW_H, MAX_ROWS = 400, 12, 22, 10
 local CW = W_WIDTH - 2 * PAD
 local BAR_W = CW - 40 - 44
 local MARKS = 10
+local GAP = 8          -- space between cards (also the drop marker while dragging)
 local updateBar
 local frame, guideCard, guideText, roleText, bar, barFill, pctText, stepText, riskText, blockText
 local summaryCard, chipsText, issueTexts
@@ -232,7 +233,6 @@ end
 -- Columns: how the cards are spread
 ---------------------------------------------------------------------------
 W.ORDER = { "guide", "summary", "members", "progress", "travel", "missing", "share", "xp", "slack" }
-local GAP = 8
 
 function W:Cols(role)
     local n = tonumber(ns.db and ns.db["cols" .. (role or W:Role())])

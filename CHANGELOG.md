@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.22.3
+- Fehler beim Verschieben einer Karte im Gruppenfenster behoben („attempt to perform arithmetic on global 'GAP'“): Der Abstand zwischen den Karten war erst weiter unten im Code bekannt, die Drop-Linie beim Ziehen brauchte ihn aber schon vorher.
+
 ## 0.22.2
 - Fenster liegen sauber übereinander: Neben einem anderen Addon-Fenster (z. B. Sideline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.
 
