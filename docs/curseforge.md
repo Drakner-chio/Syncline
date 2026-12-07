@@ -16,7 +16,7 @@
 
 ### Quests – the whole group at one look
 
-- **Quest progress of the group:** everyone's progress on the quests of the step – *Alex 8/8 · Thrall 6/8 · Rexxar 3/8* – and a word with a sound once everyone is done: off to turn it in
+- **Quest progress of the group:** everyone's progress on the quests of the step – *Alex 8/8 · Thrall 6/8 · Rexxar 3/8* – and a word once everyone is done: off to turn it in
 - **Accept check:** walk past a quest the guide just picked up without accepting it, and you hear it at once – the leader sees it too
 - **Group steps:** for steps RestedXP marks for groups – who doesn't have the quest yet, and who isn't in range
 - **Hearthstone and flight paths:** before the guide hearths, everyone's cooldown and whether the hearthstone is set where the guide expects it; flight paths the guide flies to soon that someone hasn't got
@@ -40,6 +40,7 @@
 - **A bar with everyone on it:** the guide's progress, with a mark for every player – hover it to see who is where
 - **Who is where:** every player's step and how far ahead or behind the leader they are – correct even across classes, whose guides have different steps
 - **Views:** *Full*, *Quests*, *Compact* or your own mix – one for leading, one for being a member. The leader keeps the full picture by default; members get a compact window with a dot per player and **only what needs attention**
+- **Columns:** 1, 2 or 3 columns. Syncline spreads the cards so the columns come out even – or drag any card by its title to where you want it
 - **Fold any card** with a click on its title; buttons show what fits right now
 
 ![Everything – or just what matters](https://raw.githubusercontent.com/Drakner-chio/syncline/main/docs/images/syncline-5.jpg)
@@ -63,10 +64,15 @@
 
 - Switch right away or get asked first, let the leader move your step or not – and every helper has its own switch (`/sl options`)
 - Nothing switches in combat – it waits until combat ends
+- **Never miss an update:** when someone in the group has a newer Syncline, you hear about it – with the download link to copy
 - Minimap button, an entry in the minimap's addon menu and key bindings for *skip / request skip* and the group window
 - English and German
 
 ![Follow along – or ask first](https://raw.githubusercontent.com/Drakner-chio/syncline/main/docs/images/syncline-8.jpg)
+
+### Works with other addons
+
+Other addons can ride along on Syncline's group connection (`SynclineAPI`): send messages to the group, show a card in the group window and lines in the strip – in Syncline's look. **Sideline** (side quests to fill the gaps in RestedXP guides) and **Paceline** (leveling splits per guide) use it.
 
 ## Requirements
 

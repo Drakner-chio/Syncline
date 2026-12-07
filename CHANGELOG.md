@@ -1,197 +1,197 @@
 # Syncline
 
 ## 0.22.3
-- Fehler beim Verschieben einer Karte im Gruppenfenster behoben („attempt to perform arithmetic on global 'GAP'“): Der Abstand zwischen den Karten war erst weiter unten im Code bekannt, die Drop-Linie beim Ziehen brauchte ihn aber schon vorher.
+- Fix: moving a card in the group window could fail ("attempt to perform arithmetic on global 'GAP'"). The gap between cards was only known further down in the code, but the drop line needed it while dragging.
 
 ## 0.22.2
-- Fenster liegen sauber übereinander: Neben einem anderen Addon-Fenster (z. B. Sideline) schienen Texte und Knöpfe des einen durch das andere durch. Jetzt kommt das Fenster, das du anklickst, öffnest oder ziehst, komplett nach vorne.
+- Windows stack cleanly: next to another addon's window (e.g. Sideline), text and buttons of one showed through the other. Now the window you click, open or drag comes to the front as a whole.
 
 ## 0.22.1
-- „Alle sind fertig mit …“ kam immer noch zu früh: War der Status eines Mitspielers kurz unbekannt (nach /reload, Ladebildschirm, Zonenwechsel), fiel er aus „alle“ heraus. Jetzt zählt jeder in der Gruppe, der Syncline hat (bekannter Status oder schon einmal Fortschritt geschickt); wer die Quest nicht als fertig meldet, ist nicht fertig.
-- Die Meldung kommt pro Quest nur einmal.
+- "Everyone is done with …" still came too early: when a member's status was unknown for a moment (after /reload, a loading screen or a zone change), they dropped out of "everyone". Now everyone in the group who has Syncline counts (a known status, or progress sent before); whoever hasn't reported the quest as complete isn't done.
+- The message comes only once per quest.
 
 ## 0.22.0
-- Schnittstelle für andere Addons (`SynclineAPI`): Ein Addon kann über Syncline Nachrichten an die Gruppe schicken und empfangen, eine eigene Karte im Gruppenfenster und eigene Zeilen in der Leiste am RestedXP-Fenster zeigen (im Syncline-Look, in den Ansichten und im Zahnrad-Menü schaltbar) und abfragen, wer Leiter ist, wer in der Gruppe ist und welcher Guide läuft. Als Erstes nutzt das Sideline. Ältere Syncline-Versionen ignorieren diese Nachrichten, das Protokoll bleibt gleich.
-- „Alle sind fertig mit …“ kam zu früh: Gezählt wurden nur Spieler, die die Quest im aktuellen Schritt haben; wer im Guide noch weiter hinten stand, fiel aus der Rechnung. Jetzt zählt jeder in der Gruppe mit Syncline im Gruppenguide; wer die Quest nicht als fertig meldet, ist nicht fertig.
-- Die Meldung „Alle sind fertig“ kommt ohne Ton.
+- An interface for other addons (`SynclineAPI`): an addon can send and receive group messages through Syncline, show its own card in the group window and its own lines in the strip at the RestedXP window (in Syncline's look, switchable in the views and the cog menu), and ask who leads, who is in the group and which guide is running. Sideline is the first to use it. Older Syncline versions ignore these messages; the protocol stays the same.
+- "Everyone is done with …" came too early: only players who had the quest in their current step were counted, so anyone further back in the guide fell out. Now everyone in the group with Syncline in the group guide counts; whoever hasn't reported the quest as complete isn't done.
+- "Everyone is done" comes without a sound.
 
 ## 0.21.2
-- „Alle zu mir“ und Skip landeten bei den anderen auf dem falschen Schritt (oder taten nichts), und die Mitgliederliste zeigte falsche Abstände („=“ obwohl 14 Schritte auseinander): RestedXP baut Guides aus Teilen und bindet Abschnitte aus anderen Guides ein (#include, z. B. Gadgetzan). Deren Schritte tragen die Nummerierung ihres eigenen Guides; Syncline nahm durchgehend aufsteigende Zeilen an und blieb am ersten eingebundenen Schritt hängen. Jetzt wird jeder Schritt erst exakt gesucht (auch eingebundene) und nur sonst unter den eigenen Schritten des Guides.
-- Hat ein Mitglied eine andere Fassung des Guides, nutzt es beim Skip/„Alle zu mir“ die Schrittnummer statt der (dort bedeutungslosen) Zeile.
+- "Pull to my step" and skips landed on the wrong step for the others (or did nothing), and the member list showed wrong distances ("=" while 14 steps apart): RestedXP builds guides from parts and includes sections of other guides (#include, e.g. Gadgetzan). Their steps keep their own guide's numbering; Syncline assumed rising line numbers and stopped at the first included step. Now every step is first looked up exactly (included ones too), and only otherwise among the guide's own steps.
+- A member with another version of the guide uses the step number for skips and pulls instead of the line, which means nothing in their version.
 
 ## 0.21.1
-- Update-Meldung: Der Download-Link steht sicher im Feld zum Kopieren (in 0.19/0.20 blieb das Feld im Blizzard-Popup der neuen Clients leer) und zusätzlich in der Chatzeile. Link direkt auf curseforge.com/wow/addons/syncline.
+- Update notice: the download link is reliably in the box to copy (in 0.19/0.20 the box in Blizzard's popup stayed empty on the new clients) and also in the chat line. The link goes straight to curseforge.com/wow/addons/syncline.
 
 ## 0.21.0
-- Fehler „Syncline tried to call the protected function PurchaseBankTab()“ (und ähnliche bei anderen Bestätigungsfenstern des Spiels) behoben: Syncline hat für seine Fragen Blizzards Popup-Fenster mitbenutzt und dabei Spuren hinterlassen; nutzte das Spiel dasselbe Fenster danach für einen Kauf, wurde der blockiert. Syncline hat jetzt eigene Fragefenster im Syncline-Look (Guide übernehmen, Vorschlag, Skip, Skip-Anfrage, Schritt, Routen-Einstellungen, Abbruch-Warnung, Update mit Link) und fasst Blizzards Popups nicht mehr an. Mehrere Fragen stapeln sich untereinander.
-- Die Update-Meldung in der Bildschirmmitte ist jetzt ein eigener Text statt des Schlachtzugswarnungs-Fensters des Spiels.
-- Tests prüfen, dass Syncline Blizzards Popups nicht benutzt.
+- Fix: "Syncline tried to call the protected function PurchaseBankTab()" (and the same with other confirm windows of the game). Syncline asked its questions in Blizzard's popup windows and left traces on them; when the game used the same window for a purchase afterwards, it was blocked. Syncline now has question windows of its own in its own look (take the guide, suggestion, skip, skip request, step, route settings, abandon warning, update with link) and no longer touches Blizzard's popups. Several questions stack below each other.
+- The update notice in the middle of the screen is now Syncline's own text instead of the game's raid warning frame.
+- Tests make sure Syncline doesn't use Blizzard's popups.
 
 ## 0.20.2
-- Fehlende Quests: Schritte, die RestedXP nur unter einer Bedingung macht, zählen nicht mehr. Das betrifft Abgaben „nur wenn du die Quest hast“ (.isOnQuest, skipIfMissing) und Schritte, die erst gelten, wenn eine andere Quest abgegeben oder fertig ist. Solche optionalen Quests standen bisher fälschlich als „fehlend“ da.
-- Tooltip der fehlenden Quests erklärt genauer, was gemeint ist.
+- Missing quests: steps RestedXP only does under a condition no longer count – turn-ins "only if you have the quest" (.isOnQuest, skipIfMissing) and steps that only apply once another quest is turned in or complete. Such optional quests used to show up as missing.
+- The tooltip of missing quests explains better what is meant.
 
 ## 0.20.1
-- Fehler „[ADDON_ACTION_FORBIDDEN] Syncline hat versucht die geschützte Funktion SpellStopCasting() aufzurufen“ beim Drücken von Escape behoben. Seit 0.19.0 hat die Update-Meldung Blizzards globale Popup-Tabelle neu zugewiesen; das Spielmenü liest sie beim Escape und wurde dadurch blockiert. Ein Test prüft jetzt, dass Syncline keine globalen Variablen des Spiels mehr beschreibt.
+- Fix: "[ADDON_ACTION_FORBIDDEN] Syncline tried to call the protected function SpellStopCasting()" when pressing Escape. Since 0.19.0 the update notice assigned Blizzard's global popup table; the game menu reads it on Escape and was blocked. A test now makes sure Syncline writes no globals of the game.
 
 ## 0.20.0
-- Gruppenfenster in Spalten: 1, 2 oder 3 Spalten, im Ansichts-Menü getrennt für Leiter und Mitglied. Bis du etwas verschiebst, verteilt Syncline die Karten in ihrer Reihenfolge so, dass die Spalten etwa gleich hoch werden. Jede Karte, auch die Guide-Karte, lässt sich am Titel in eine andere Spalte oder an eine andere Stelle ziehen; eine Linie zeigt, wo sie landet. „Zurücksetzen“ geht zur automatischen Verteilung zurück. Die Knöpfe stehen unten über die ganze Breite.
-- Falscher Schrittabstand behoben („-101“ bzw. „101 Schritte zurück“, obwohl nur einer): Hat jemand eine andere Fassung desselben Guides (erkannt über die Quests), passen dessen Zeilennummern nicht zu deiner Fassung. Syncline rechnet den Abstand jetzt nur noch innerhalb derselben Guide-Datei und zeigt sonst lieber keinen.
+- Group window in columns: 1, 2 or 3 columns, in the view menu, separately for leading and for being a member. Until you move something, Syncline spreads the cards over the columns in their order so the columns come out about the same height. Drag any card – the guide card too – by its title to another column or place; a line shows where it lands. "Reset" goes back to the automatic layout. The buttons span the full width at the bottom.
+- Fix: wrong step distances ("-101" or "101 steps behind" while only one apart). With another version of the same guide (matched by its quests), the other player's line numbers don't fit yours. Syncline now only works out distances within the same guide file and shows none otherwise.
 
 ## 0.19.0
-- Update-Meldung: Hat jemand in der Gruppe eine neuere Syncline-Version, sagt Syncline es laut: großer Text mitten im Bild mit Warnton, rote Chatzeile und ein Fenster mit dem Download-Link zum Kopieren. Wieder alle 15 Minuten, nach jedem Login und beim Gruppenbeitritt, bis du aktualisiert hast; im Kampf wartet die Meldung. Gruppenfenster und Leiste zeigen solange oben einen roten Hinweis (Klick zeigt den Link).
-- Dafür schickt jeder seine Version mit der Statusmeldung mit. Das klappt ab dieser Version; ältere Versionen werden über das Protokoll weiter als „neuere/alte Syncline“ erkannt.
-- Guide-Liste aktualisiert (neue RestedXP-Guides).
+- Update notice: when someone in the group has a newer Syncline, Syncline says so loudly – big text in the middle of the screen with a warning sound, a red chat line and a window with the download link to copy. Again every 15 minutes, after every login and when you join a group, until you have updated; in combat it waits. The group window and the strip show a red note meanwhile (click it for the link).
+- For this, everyone sends their version with their status. This works from this version on; older versions are still told apart by the protocol as "newer/old Syncline".
+- Guide list updated (new RestedXP guides).
 
 ## 0.18.0
-- „Anderer Guide“, obwohl es derselbe ist, behoben: Syncline erkennt einen Guide über eine ID aus seiner Guide-Liste oder, bei importierten Forever-Guides, über einen Fingerabdruck aus den Quests. Hatten zwei Spieler für denselben Guide unterschiedliche Arten von ID (andere Client-Sprache, anderer Guide-Ordner), galt er als anderer Guide. Jetzt zählt, ob beide auf dem eigenen Client denselben Guide meinen. Fingerabdrücke werden in beide Richtungen verglichen.
-- Knöpfe in der Leiste besser lesbar: keine Schriftkontur mehr auf Knöpfen, die Schriftfarbe richtet sich nach der Helligkeit der Akzentfarbe (dunkel auf hell, weiß auf dunkel).
-- Mitgliederliste: Bei „anderer Guide“ zeigt die Maus den vollen Guide-Namen.
+- Fix: "another guide" though it was the same. Syncline recognises a guide by an id from its guide list or, for imported Forever guides, by a fingerprint of its quests. When two players had different kinds of id for the same guide (another client language, another guide folder), it counted as another guide. Now what counts is whether both mean the same guide on your client. Fingerprints are compared both ways.
+- Buttons in the strip are easier to read: no outline on buttons, and the text colour follows the brightness of the accent colour (dark on light, white on dark).
+- Member list: with "another guide", hovering shows the full guide name.
 
 ## 0.17.3
-- Lua-Fehler im Bummel-Meter behoben („attempt to perform boolean test on a secret boolean value“, Slack.lua:50): WoW Forever gibt den AFK-Status manchmal als geschützten Wert zurück. Ebenso abgesichert: Reichweite beim Gruppenschritt, „bin ich Leiter?“ und „bin das ich?“.
+- Fix: Lua error in the slack meter ("attempt to perform boolean test on a secret boolean value", Slack.lua:50). WoW Forever sometimes returns the AFK status as a protected value. Also guarded: range at group steps, "am I the leader?" and "is that me?".
 
 ## 0.17.2
-- Lange Questnamen schneiden den Fortschritt nicht mehr ab: Passt er nicht neben den Namen, steht er in einer eigenen Zeile darunter. In der Leiste am RestedXP-Fenster und in der Karte „Questfortschritt“ im Gruppenfenster. Kurze Quests bleiben einzeilig.
+- Long quest names no longer cut off the progress: if it doesn't fit next to the name, it goes on a line of its own below. In the strip at the RestedXP window and in the "Quest progress" card. Short quests stay on one line.
 
 ## 0.17.1
-- Das Zahnrad-Menü der Leiste öffnet dort, wo Platz ist: nach unten oder oben, nach rechts oder links, und bleibt immer im Bildschirm. Vorher ragte es oben aus dem Bild, wenn die Leiste über dem Guidefenster saß.
-- Das Ansichts-Menü im Gruppenfenster bleibt ebenfalls im Bildschirm.
+- The strip's cog menu opens where there is room – down or up, right or left – and always stays on screen. It used to stick out at the top when the strip sat above the guide window.
+- The view menu in the group window stays on screen too.
 
 ## 0.17.0
-- Die Leiste erkennt RestedXP-Skins allgemein: Macht ein Skin das RestedXP-Fenster unsichtbar und zeichnet ein eigenes, dockt sie an dessen Fenster. Bekannt: EUI-RestedXP, FUI-RestedXP, BeautifulRestedXP; dazu jeder Skin, dessen Fenster an RestedXP hängt (so arbeitet auch LiteTweaks). Hängt das Skin-Fenster an seiner Unterkante, sitzt die Leiste oben. Skins, die das RestedXP-Fenster nur umfärben (ElvUI-Art), brauchen nichts.
-- Eigenes Fenster: Im Zahnrad-Menü bzw. den Einstellungen „Modus: Eigenes Fenster“. Die Leiste steht dann frei, ist am Kopf verschiebbar und in der Breite einstellbar. Ohne RestedXP-Fenster wird sie automatisch zum eigenen Fenster.
-- Look folgt dem Skin, angedockt wie frei: EllesmereUI (mit den Kartenwerten von EUI-RestedXP), ElvUI (Schrift, Hintergrund, Rand, Wertefarbe), sonst das aktive RestedXP-Theme (Hintergrund, Akzent, Schrift; auch Themes, die Skin-Addons bei RestedXP anmelden). „Aussehen: Syncline“ schaltet auf den eigenen Look.
+- The strip recognises RestedXP skins in general: when a skin makes RestedXP's window invisible and draws its own, the strip docks to that one. Known: EUI-RestedXP, FUI-RestedXP, BeautifulRestedXP; plus any skin whose window hangs on RestedXP's (that's how LiteTweaks works too). If the skin's window hangs by its bottom edge, the strip goes on top. Skins that only repaint RestedXP's window (ElvUI-style) need nothing.
+- A window of its own: "Mode: Own window" in the cog menu or the settings. The strip then stands free, can be dragged by its header and set in width. Without a RestedXP window it becomes a window of its own by itself.
+- The look follows your skin, docked or free: EllesmereUI (with EUI-RestedXP's card settings), ElvUI (font, background, border, value colour), otherwise RestedXP's active theme (background, accent, font – also themes that skin addons register with RestedXP). "Look: Syncline" switches to Syncline's own look.
 
 ## 0.16.0
-- Leiste am RestedXP-Fenster arbeitet mit EUI-RestedXP zusammen: Ist dessen Umbau aktiv (Frameless, Timeline, Compact, Zygor, 8-Bit, Rail), dockt sie an das EUI-Fenster statt an das unsichtbare RestedXP-Fenster darunter. Sie erbt Skalierung und Ausblenden bei Inaktivität und sitzt unter den Ziel- und Item-Boxen, die EUI unter sein Fenster klebt. Wächst EUI nach oben, sitzt sie oben.
-- EllesmereUI-Look, sobald EllesmereUI läuft: dessen Schrift mit Kontur, die dunkle Schrittkarte mit hauchdünnem Rand (Deckkraft aus deinen EUI-Einstellungen), „SYNCLINE“ in der Farbe von „STEP 1“, Knöpfe in der EUI-Akzentfarbe. Im Zahnrad-Menü unter „Aussehen“ auf „Syncline“ umstellbar.
+- The strip at the RestedXP window works with EUI-RestedXP: when its reskin is active (Frameless, Timeline, Compact, Zygor, 8-Bit, Rail), it docks to EUI's window instead of RestedXP's invisible one underneath. It takes over its scale and idle fading and sits below the target and item boxes EUI glues under its window. If EUI grows upwards, it sits on top.
+- EllesmereUI look whenever EllesmereUI runs: its font with an outline, the dark step card with a hairline border (opacity from your EUI settings), "SYNCLINE" in the colour of "STEP 1", buttons in the EUI accent colour. Switchable to "Syncline" under "Look" in the cog menu.
 
 ## 0.15.0
-- Syncline-Leiste am RestedXP-Fenster: hängt direkt unter (oder über) dem Guidefenster, genauso breit, wandert, skaliert und verschwindet mit ihm. Funktioniert mit dem klassischen RestedXP-Fenster und der neuen V2-Oberfläche.
-- Zeilen: Gruppe auf einen Blick (mit den wichtigsten Problemen), Gruppenschritt, Questfortschritt, nicht angenommene und fehlende Quests, Ruhestein und Flugpunkte, Quests teilen (Klick teilt), Erfahrung, Bummel-Meter, dazu kleine Knöpfe (Skip / Zu mir bzw. Skip anfragen / Guide holen). Jede Zeile erscheint nur, wenn sie etwas zu sagen hat.
-- Welche Zeilen sie zeigt, stellt das Zahnrad auf der Leiste ein, dazu Position Auto/Unten/Oben. Auto setzt die Leiste nach oben, wenn RestedXP nach oben wächst. An- und abschalten in den Einstellungen unter „Am RestedXP-Fenster“. Ein Klick auf den Kopf öffnet das Gruppenfenster.
+- A Syncline strip at the RestedXP window: hangs right below (or above) the guide window, just as wide, and moves, scales and hides with it. Works with RestedXP's classic window and the new V2 interface.
+- Lines: group at a glance (with the most important problems), group step, quest progress, quests not accepted and missing, hearthstone and flight paths, share quests (click to share), experience, slack meter, plus small buttons (Skip / To me, or Request skip / Get guide). Each line only shows when it has something to say.
+- The cog on the strip sets which lines it shows, and its position: Auto, Below, Above. Auto puts it on top when RestedXP grows upwards. Switch it on and off in the settings under "At the RestedXP window". A click on its header opens the group window.
 
 ## 0.14.0
-- Neues Gruppenfenster: großer Guide-Name, Fortschrittsbalken mit einer Markierung pro Spieler (Leiter weiß, alle anderen in Klassenfarbe; Maus drüber zeigt, wer wo steht), Rolle oben rechts.
-- Ansichten, getrennt für Leiter und Mitglied: Komplett, Quests, Kompakt und Eigene. Umschalten über „Ansicht“ im Fensterkopf oder in den Einstellungen. Einen einzelnen Abschnitt an- oder ausschalten macht daraus die eigene Ansicht. Standard: Leiter Komplett, Mitglieder Kompakt.
-- „Gruppe auf einen Blick“ statt der vollen Liste in Quests und Kompakt: ein Punkt pro Spieler und nur das, was Aufmerksamkeit braucht (anderer Guide, hängt fest, Schritte zurück, andere Einstellungen, kein Syncline). Der Leiter sieht alle, ein Mitglied nur sich selbst.
-- Karten klappen mit einem Klick auf den Titel ein und bleiben so.
-- Mitgliederliste mit Spaltenköpfen, Klassenfarben-Streifen, Krone für den Leiter, eigene Zeile hervorgehoben, offline sichtbar.
-- Knöpfe passend zur Lage: in Kompakt/Quests als Mitglied nur „Skip anfragen“ oder „Guide holen“, als Leiter „Guide senden“ nur, wenn jemand in einem anderen Guide ist.
+- New group window: big guide name, a progress bar with a mark for every player (the leader white, everyone else in class colour; hover to see who is where), your role at the top right.
+- Views, separately for leading and for being a member: Full, Quests, Compact and Custom. Switch them with "View" in the window's header or in the settings. Switching a single section on or off makes it your custom view. Default: Full for the leader, Compact for members.
+- "Group at a glance" instead of the full list in Quests and Compact: a dot per player and only what needs attention (another guide, stuck, steps behind, other settings, no Syncline). The leader sees everyone, a member only themselves.
+- Cards fold with a click on their title and stay folded.
+- Member list with column headers, class colour stripes, a crown for the leader, your own row highlighted, offline players shown.
+- Buttons fit the situation: in Compact/Quests a member only gets "Request skip" or "Get guide", the leader "Send guide" only when someone is in another guide.
 
 ## 0.13.0
-- Questfortschritt der Gruppe: Für die Quests im aktuellen Schritt zeigt das Gruppenfenster den Fortschritt aller, z. B. „Bob 8/8 · Dani 6/8 · Fluffy 3/8“. Sind alle fertig, meldet Syncline „Alle sind fertig mit … – ab zur Abgabe!“ mit Ton.
-- Annahme-Check: Wer eine Quest nicht angenommen hat, die der Guide vor kurzem (bis 15 Schritte zurück) annehmen ließ, bekommt sofort einen roten Hinweis mit Ton. Der Leiter erfährt es einmal im Chat, im Fenster steht „nicht angenommen: …“ in Rot.
-- Ruhestein und Flugpunkte: Kommt im Guide bald ein Ruhestein-Schritt, zeigt das Fenster die Ruhestein-Abklingzeit aller und ob der Ruhestein dort steht, wo der Guide ihn erwartet. Dazu Flugpunkte, die der Guide bald anfliegt und die jemandem fehlen. Abgeglichen über RestedXPs Ruhestein-Ort und Flugpunkt-IDs, also sprachunabhängig.
-- Gruppenschritte: Bei Schritten, die RestedXP für Gruppen markiert, zeigt das Fenster, wem die Quest noch fehlt und wer nicht in Reichweite ist.
-- Einstellungen in zwei Spalten, mit eigenem Bereich „Quest-Helfer“. Jede Funktion ist einzeln abschaltbar.
+- Quest progress of the group: for the quests of the current step, the group window shows everyone's progress, e.g. "Bob 8/8 · Dani 6/8 · Fluffy 3/8". Once everyone is done, Syncline says "Everyone is done with … – off to turn it in!", with a sound.
+- Accept check: whoever didn't accept a quest the guide picked up recently (up to 15 steps back) gets a red notice with a sound right away. The leader hears it once in the chat, and the window shows "not accepted: …" in red.
+- Hearthstone and flight paths: when the guide hearths soon, the window shows everyone's hearthstone cooldown and whether it's set where the guide expects it. Plus flight paths the guide flies to soon that someone hasn't got. Matched by RestedXP's hearth location and flight path ids, so independent of the language.
+- Group steps: for steps RestedXP marks for groups, the window shows who doesn't have the quest yet and who isn't in range.
+- Settings in two columns, with a "Quest helpers" section of its own. Every helper can be switched off on its own.
 
 ## 0.12.1
-- Fix: Gekaufte Guides mit Kapitelnummer statt Levelbereich (z. B. „11. The Drowned Capitals“ / „11. Die Ertrunkenen Hauptstädte“) wurden bei gemischten Sprachen als „anderer Guide“ angezeigt und nicht übernommen. Der Fingerabdruck nimmt jetzt auch die Kapitelnummer, und ohne Nummer allein die Quests.
-- EP pro Stunde zeigt „–“ statt „0/h“, solange in den letzten 30 Minuten keine EP dazukamen.
-- Versionsanzeige: „v0.12.1“ statt „vv0.12.1“ in Release-Builds.
+- Fix: bought guides with a chapter number instead of a level range (e.g. "11. The Drowned Capitals" / "11. Die Ertrunkenen Hauptstädte") showed as "another guide" in mixed languages and weren't taken over. The fingerprint now takes the chapter number too, and without a number the quests alone.
+- XP per hour shows "–" instead of "0/h" while no XP came in over the last 30 minutes.
+- Version display: "v0.12.1" instead of "vv0.12.1" in release builds.
 
 ## 0.12.0
-- Warum geht der Schritt nicht? Syncline prüft den aktuellen Schritt und nennt den Grund:
-  - Vorquest noch nicht abgegeben (mit Schritt)
-  - Stufe zu niedrig, überlevelt bzw. grau
-  - schon abgegeben
-  - Questlog voll
-  - Quest nicht im Log
-  - Ziele noch offen (mit Fortschritt, z. B. „Räuber getötet: 3/8“)
+- Why can't the step be done? Syncline checks the current step and names the reason:
+  - prerequisite quest not turned in yet (with its step)
+  - level too low, overlevelled or grey
+  - already turned in
+  - quest log full
+  - quest not in the log
+  - objectives still open (with progress, e.g. "Bandits slain: 3/8")
 
-  Dein eigener Grund steht im Gruppenfenster unter dem Gruppen-Guide. Bei Mitgliedern steht „hängt: …“, der Tooltip zeigt alles. `/sl warum` listet die Gründe im Chat.
-- Quests teilen: Jeder schickt, welche Quests sein Guide ab jetzt noch braucht und die ihm fehlen. Im Gruppenfenster erscheint „Quests teilen“ mit den Quests aus deinem Log, die anderen fehlen, und für wen. Ein Klick auf „Teilen“ oder „Alle teilen“ genügt, oder `/sl teilen`.
-- Autoteilen: `/sl autoteilen` (oder `/sl autoshare`) teilt solche Quests von selbst, nicht im Kampf und dieselbe Quest höchstens einmal pro Minute.
-- Alles sprachunabhängig über Quest-IDs, in den Einstellungen einzeln abschaltbar.
+  Your own reason shows in the group window below the group guide. Members show "stuck: …", and the tooltip shows it all. `/sl why` lists the reasons in the chat.
+- Share quests: everyone sends which quests their guide still needs from here on and that they lack. The group window shows "Share quests" with the quests from your log that others lack, and for whom. One click on "Share" or "Share all", or `/sl share`.
+- Autoshare: `/sl autoshare` shares such quests by itself – not in combat, and the same quest at most once a minute.
+- All independent of the language via quest ids, and each can be switched off in the settings.
 
 ## 0.11.0
-- Fehlende Quests: Syncline geht deinen RestedXP-Guide ab dem aktuellen Schritt durch und findet Quests, die der Guide später noch erledigen oder abgeben will, die aber nicht mehr in deinem Questlog sind (nicht abgegeben und vorher im Guide auch nicht neu angenommen). Jede neue fehlende Quest wird einmal im Chat gemeldet, `/sl fehlend` listet alle mit Schritt.
-- Warnung beim Abbrechen: Bricht man eine Quest ab, die der Guide später noch braucht, kommt ein Hinweis mit dem Schritt, an dem sie fehlen würde. Sagt der Guide gerade selbst „abbrechen“ oder nimmt er die Quest vorher neu an, kommt keine Warnung.
-- Für die Gruppe: Jeder schickt seine fehlenden Quests mit. Im Gruppenfenster erscheint „Fehlende Quests“ mit allen, denen etwas fehlt, z. B. zum Teilen.
-- In den Einstellungen abschaltbar („Fehlende Quests und Warnung beim Abbrechen“).
+- Missing quests: Syncline goes through your RestedXP guide from the current step and finds quests the guide still wants to do or turn in later that are no longer in your quest log (not turned in and not picked up again earlier in the guide). Each newly missing quest is said once in the chat; `/sl missing` lists them all with their step.
+- Warning when abandoning: abandon a quest the guide still needs, and a notice tells you at which step it would be missing. When the guide itself says "abandon" right now, or picks the quest up again before, there's no warning.
+- For the group: everyone sends their missing quests along. The group window shows "Missing quests" with everyone who lacks something, e.g. to share.
+- Can be switched off in the settings ("Missing quests and warning when abandoning").
 
 ## 0.10.0
-- EP-Übersicht der Gruppe im Gruppenfenster, für alle: pro Mitglied Stufe, ein Balken mit EP (blau), Ruhe-EP (hellblau) und den EP der abgabebereiten Quests (grün), wie viel fehlt, EP pro Stunde und die Zeit bis zum Level-Up. Reichen die abgabebereiten Quests für den Level-Up, steht dort „abgeben!“.
-- Im Tooltip jeder Zeile: EP, fehlende EP, Ruhe-EP, EP abgabebereiter Quests und aller Quests im Log, EP pro Stunde, Level-Up in … und nach den Abgaben.
-- Jeder misst seine eigenen EP (das Spiel verrät fremde nicht) und schickt sie höchstens alle 10 Sekunden. EP pro Stunde über die letzten 30 Minuten, auch über einen Level-Up hinweg. In den Einstellungen abschaltbar.
+- XP overview of the group in the group window, for everyone: per member level, a bar with XP (blue), rested XP (light blue) and the XP of quests ready to turn in (green), how much is missing, XP per hour and the time to the next level. If the quests ready to turn in are enough for the level-up, it says "turn in!".
+- In each row's tooltip: XP, missing XP, rested XP, XP of quests ready to turn in and of all quests in the log, XP per hour, level-up in … and after turning in.
+- Everyone measures their own XP (the game doesn't tell others') and sends it at most every 10 seconds. XP per hour over the last 30 minutes, also across a level-up. Can be switched off in the settings.
 
 ## 0.9.0
-- Bummel-Meter (nur für den Leiter): Im Gruppenfenster steht, wie lange die Gruppe auf wen gewartet hat, also die Zeit, die jemand hinter dem Schritt des Leiters war. Dazu die Zeit pro Schritt.
-  - Rangliste mit Balken, Titel für den Spitzenreiter: Blumenpflücker (ab 2 Min.), Tourist (ab 10 Min.), Schnecke der Session (ab 30 Min.).
-  - Zählt nicht, solange der Leiter im Kampf oder AFK ist, nicht im Gruppen-Guide ist oder das Mitglied offline ist.
-  - „Posten“ schreibt die Rangliste in den Gruppenchat, „Reset“ fängt neu an. Wer eine Minute keiner Gruppe angehört, startet automatisch eine neue Session.
-  - Mitglieder schicken dafür nichts zusätzlich, der Leiter rechnet aus den Schritten, die er ohnehin bekommt. In den Einstellungen abschaltbar.
+- Slack meter (leader only): the group window shows how long the group waited for whom – the time someone was behind the leader's step – plus the time per step.
+  - A ranking with bars, and a title for the top spot: Flower Picker (from 2 min), Tourist (from 10 min), Snail of the Session (from 30 min).
+  - Doesn't count while the leader is in combat or AFK, not in the group guide, or the member is offline.
+  - "Post" writes the ranking to the group chat, "Reset" starts over. Whoever is in no group for a minute starts a new session by itself.
+  - Members send nothing extra for it; the leader works it out from the steps he gets anyway. Can be switched off in the settings.
 
 ## 0.8.0
-- Skip-Check: Syncline zeigt, ob ein Schritt sicher übersprungen werden kann. Es liest aus dem Guide, welche Quests der Schritt betrifft und welche Folgequests daran hängen (Bedingungen wie „nur wenn Quest X abgegeben“ und Quests, die bei der Abgabe angenommen werden, mehrere Ebenen tief).
-  - Grün „sicher zu skippen“: keine Folgequests. Orange: 1–2 Folgequests. Rot: eine längere Kette.
-  - Steht im Gruppenfenster unter dem Schritt des Leiters, im Tooltip von „Schritt skippen“ (mit allen Folgequests) und im Skip-Anfrage-Popup.
-  - Hängen Folgequests am Schritt, fragt Syncline den Leiter vor dem Skip für alle noch einmal nach.
+- Skip check: Syncline shows whether a step can be skipped safely. It reads from the guide which quests the step touches and which follow-up quests hang on them (conditions like "only if quest X is turned in" and quests picked up on turning in, several levels deep).
+  - Green "safe to skip": no follow-up quests. Orange: 1–2 follow-up quests. Red: a longer chain.
+  - Shown in the group window below the leader's step, in the tooltip of "Skip step" (with all follow-up quests) and in the skip request popup.
+  - If follow-up quests hang on the step, Syncline asks the leader once more before skipping it for everyone.
 
 ## 0.7.1
-- Schritte werden über ihre Zeile im Guide abgeglichen statt über ihre Nummer. RestedXP lässt Schritte für andere Klassen und Rassen weg, darum hat jede Klasse eine andere Zählung (z. B. 58/157 und 58/156). Skip, „Alle zu mir“, Skip-Anfragen und die Abstandsanzeige stimmen jetzt auch bei gemischten Klassen.
-- Fehlt jemandem der Schritt (andere Klasse), landet er beim nächsten Schritt, den er hat.
-- Mit einer älteren Syncline-Version und unterschiedlicher Schrittzahl wird kein Abstand mehr geraten.
-- Schritt-Text ohne RestedXP-Rohcode („Morg::256891“).
+- Steps are matched by their line in the guide instead of their number. RestedXP leaves out steps for other classes and races, so each class counts differently (e.g. 58/157 and 58/156). Skip, "Pull to my step", skip requests and the distance display now fit with mixed classes too.
+- Whoever lacks the step (another class) lands on the next step they have.
+- With an older Syncline version and a different step count, no distance is guessed any more.
+- Step text without RestedXP's raw code ("Morg::256891").
 
 ## 0.7.0
-- RestedXP-Routeneinstellungen abgleichen: Dungeons, überlevelte Schritte überspringen, Gruppenquests, Solo Self Found und EXP-Rate bestimmen, welche Schritte ein Guide hat. Der Leiter schickt seine Einstellungen mit dem Guide mit, und auch dann, wenn er sie ändert. Mitglieder übernehmen sie (oder werden gefragt), RestedXP lädt den Guide einmal neu.
-- Im Gruppenfenster steht „Einstellungen anders“ bei Mitgliedern mit abweichenden Einstellungen. Mit der Maus darüber sieht man welche, `/sl status` zeigt es auch.
-- Neue Einstellungen: „RestedXP-Routeneinstellungen des Leiters übernehmen“ und „Als Leiter: meine Routeneinstellungen an die Gruppe senden“ (beide an). Neuer Befehl `/sl route`.
-- Berufe bleiben bei jedem, wie sie sind. Eine automatische EXP-Rate wird nicht verglichen, die ist pro Spieler.
+- RestedXP route settings matched: dungeons, skipping overlevelled steps, group quests, Solo Self Found and the EXP rate decide which steps a guide has. The leader sends his settings with the guide, and again when he changes them. Members take them over (or are asked), and RestedXP reloads the guide once.
+- The group window shows "settings differ" for members with other settings; hover to see which. `/sl status` shows it too.
+- New settings: "Take the leader's RestedXP route settings" and "As leader: send my route settings to the group" (both on). New command `/sl route`.
+- Professions stay as they are for everyone. An automatic EXP rate isn't compared; it's per player.
 
 ## 0.6.2
-- „Guide an die Gruppe geschickt“ steht beim Leiter nur noch im Chat, wenn er einen neuen Guide wählt oder per Hand sendet. Fragt ein Mitglied nach dem Guide (Login, Reload, Ladebildschirm), antwortet Syncline still.
-- Fragen mehrerer Mitglieder kurz nacheinander werden mit einer Antwort erledigt.
-- Ladebildschirme, bei denen die Gruppe kurz „weg“ ist, lösen keine neue Frage an den Leiter mehr aus.
+- "Guide sent to the group" only shows in the leader's chat when he picks a new guide or sends it by hand. When a member asks for the guide (login, reload, loading screen), Syncline answers quietly.
+- Several members asking shortly after each other get one answer.
+- Loading screens where the group is briefly "gone" no longer make members ask the leader again.
 
 ## 0.6.1
-- RestedXPs kostenpflichtige Forever-Guides (z. B. „43-44 Flusslande II“) werden jetzt über Client-Sprachen hinweg erkannt. Jeder importiert sie in seiner Sprache, und die Namen unterscheiden sich („43-44 Riverglades II“). Syncline erkennt sie am Levelbereich im Namen und an den Quests in den Schritten.
-- Fix: Spielernamen in der Form „Name Realm“ (mit Leerzeichen) werden richtig erkannt.
-- „Den Guide gibt es bei dir nicht“ kommt nur noch einmal statt mehrfach.
+- RestedXP's paid Forever guides (e.g. "43-44 Riverglades II") are now recognised across client languages. Everyone imports them in their own language, and the names differ ("43-44 Flusslande II"). Syncline recognises them by the level range in the name and the quests in the steps.
+- Fix: player names in the form "Name Realm" (with a space) are recognised.
+- "You don't have that guide" comes only once instead of several times.
 
 ## 0.6.0
-- Neuer Name: aus GuideSync wird **Syncline**. Befehl jetzt `/sl` (oder `/syncline`).
-- Alle in der Gruppe brauchen Syncline: GuideSync und Syncline sehen sich gegenseitig nicht.
-- Einstellungen werden neu angelegt (Standardwerte), GuideSync kann danach gelöscht werden.
+- New name: GuideSync becomes **Syncline**. The command is now `/sl` (or `/syncline`).
+- Everyone in the group needs Syncline: GuideSync and Syncline don't see each other.
+- Settings start fresh (defaults); GuideSync can be deleted afterwards.
 
 ## 0.5.0
-- Schritte: Im Gruppenfenster steht bei jedem Spieler, bei welchem Schritt er ist, und wie weit vor oder hinter dem Leiter (grün „=“, orange zurück, blau voraus). Oben steht der Schritt des Leiters mit seinem Text.
-- Leiter: „Schritt skippen“ überspringt seinen aktuellen Schritt für alle, die gerade bei diesem Schritt sind. „Alle zu mir“ holt alle im Gruppen-Guide auf seinen Schritt.
-- Mitglieder: „Skip anfragen“ fragt beim Leiter an, den eigenen Schritt für alle zu überspringen. Der Leiter bekommt ein Popup mit dem Schritt-Text.
-- Neue Befehle `/sl skippen` und `/sl herholen`, Tastenbelegungen für Skip und Gruppenfenster.
-- Neue Einstellung: „Leiter darf Schritte überspringen und mich herholen“. Mit „Vorher fragen“ kommt auch hier erst ein Popup.
-- Funktioniert mit 0.4.0 zusammen, nur die Schritt-Funktionen brauchen 0.5.0 bei allen.
+- Steps: the group window shows each player's step and how far ahead of or behind the leader they are (green "=", orange behind, blue ahead). At the top, the leader's step with its text.
+- Leader: "Skip step" skips his current step for everyone who is at it. "Pull to my step" brings everyone in the group guide to his step.
+- Members: "Request skip" asks the leader to skip your step for everyone. The leader gets a popup with the step's text.
+- New commands `/sl skip` and `/sl pull`, key bindings for skip and the group window.
+- New setting: "The leader may skip steps and pull me along". With "Ask first", a popup comes first here too.
+- Works together with 0.4.0; only the step features need 0.5.0 for everyone.
 
 ## 0.4.0
-- Logo (auch in der Addon-Liste und im Chat).
-- Gruppenfenster (`/sl` oder Linksklick auf den Minimap-Knopf): Gruppen-Guide, wer in welchem Guide ist, Knöpfe zum Senden, Holen und Vorschlagen.
-- Einstellungen (`/sl optionen`, Rechtsklick auf den Minimap-Knopf, oder Esc → Optionen → AddOns → Syncline): Sync an/aus, sofort wechseln oder vorher fragen, Vorschlagen anbieten, Fenstergröße, Fenster sperren, Minimap-Knopf.
-- Minimap-Knopf (verschiebbar, mit Tooltip: Gruppen-Guide und wie viele drin sind) und Eintrag im Addon-Menü an der Minimap.
-- `/sl` öffnet jetzt das Fenster, die Liste im Chat gibt es mit `/sl status`.
+- Logo (also in the addon list and the chat).
+- Group window (`/sl` or a left click on the minimap button): group guide, who is in which guide, buttons to send, get and suggest.
+- Settings (`/sl options`, a right click on the minimap button, or Esc → Options → AddOns → Syncline): sync on/off, switch right away or ask first, offer to suggest, window size, lock windows, minimap button.
+- Minimap button (draggable, with a tooltip: group guide and how many are in it) and an entry in the minimap's addon menu.
+- `/sl` now opens the window; the list in the chat is `/sl status`.
 
 ## 0.3.1
-- Fix (seit 0.2.1): Mitglieder bekamen den Guide des Leiters nicht mehr. Die Leiter-Erkennung hat Namen aus der Gruppenliste gelesen, und die gibt der Forever/Midnight-Client teils als geheime Werte heraus. Der Leiter wird jetzt direkt über den Absender erkannt.
-- Fehler beim Verarbeiten einer Nachricht gehen nicht mehr still verloren (mit `/sl debug` im Chat sichtbar).
+- Fix (since 0.2.1): members no longer got the leader's guide. Finding the leader read names from the group list, and the Forever/Midnight client hands some of them out as secret values. The leader is now recognised directly by the sender.
+- Errors while handling a message no longer get lost quietly (visible in the chat with `/sl debug`).
 
 ## 0.3.0
-- Guide vorschlagen: Mitglieder schlagen dem Leiter ihren Guide vor (`/sl vorschlagen`). Der Leiter bekommt ein Popup, und mit „Übernehmen“ ziehen alle mit.
-- Wer selbst einen anderen Guide wählt, wird gefragt, ob er ihn dem Leiter vorschlagen will.
-- Lehnt der Leiter ab, bekommt der Vorschlagende eine Nachricht.
+- Suggest a guide: members suggest their guide to the leader (`/sl suggest`). The leader gets a popup, and with "Take it" everyone switches.
+- Whoever picks another guide themselves is asked whether to suggest it to the leader.
+- If the leader declines, the one who suggested it gets a message.
 
 ## 0.2.1
-- Fix: `/sl` zeigte Mitspieler mit Syncline als „kein Syncline“, wenn der Client Namen mit Realm liefert. Gleiches Problem hätte den Leiter auf anderen Realms nicht erkannt.
-- `/sl` zeigt jetzt „alte Syncline-Version“, wenn jemand eine andere Version hat.
-- `/sl debug` zeigt jede empfangene Nachricht, `/sl version` die eigene Version.
+- Fix: `/sl` showed group members with Syncline as "no Syncline" when the client gives names with the realm. The same problem would have hidden the leader on other realms.
+- `/sl` now shows "old Syncline version" when someone has another version.
+- `/sl debug` shows every message received, `/sl version` your own version.
 
 ## 0.2.0
-- Deutscher und englischer Client in einer Gruppe: RestedXP benennt die WoW-Forever-Guides je nach Sprache anders. Syncline erkennt jetzt denselben Guide in allen Sprachen (Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Chinesisch).
-- Guides, die Syncline nicht kennt, werden über Gruppe und Namen gesucht, notfalls nur über den Namen.
-- Neues Nachrichtenformat: alle in der Gruppe brauchen 0.2.0.
+- German and English clients in one group: RestedXP names the WoW Forever guides differently per language. Syncline now recognises the same guide in all languages (German, English, French, Spanish, Portuguese, Chinese).
+- Guides Syncline doesn't know are looked up by group and name, if need be by name alone.
+- New message format: everyone in the group needs 0.2.0.
 
 ## 0.1.0
-- Erste Version: der Gruppenleiter wählt einen RestedXP-Guide, alle in der Gruppe laden ihn mit.
-- Wartet im Kampf und lädt danach, fragt auf Wunsch vorher (`/sl fragen`).
-- `/sl` zeigt, wer in welchem Guide ist.
+- First version: the group leader picks a RestedXP guide, and everyone in the group loads it too.
+- Waits during combat and loads afterwards; asks first if you like (`/sl ask`).
+- `/sl` shows who is in which guide.

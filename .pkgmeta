@@ -19,3 +19,4 @@ ignore:
   - .gitignore
   - tools
   - media/icon-400.png
+  - CHANGELOG.de.md
