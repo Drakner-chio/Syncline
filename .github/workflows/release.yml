@@ -60,6 +60,13 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # "## Unreleased" in the changelogs becomes "## <version>" before tagging
+          python3 tools/changelog.py release "$v"
+          if ! git diff --quiet -- CHANGELOG.md CHANGELOG.de.md; then
+            git commit -q -m "Changelog: $v" -- CHANGELOG.md CHANGELOG.de.md
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "Changelog: Unreleased -> $v"
+          fi
           git tag -a "$tag" -m "$tag"
           git push origin "$tag"
           git checkout -q "$tag"

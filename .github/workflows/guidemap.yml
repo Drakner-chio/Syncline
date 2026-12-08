@@ -24,5 +24,7 @@ jobs:
           if git diff --quiet GuideMap.lua; then echo "GuideMap unchanged"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Note it for the next release ("## Unreleased"), unless it is already noted
+          python3 tools/changelog.py add "Guide list updated (new RestedXP guides)." "Guide-Liste aktualisiert (neue RestedXP-Guides)."
           git commit -am "GuideMap: RestedXP guides updated"
           git push
