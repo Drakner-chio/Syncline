@@ -1,5 +1,11 @@
 # Syncline
 
+## 0.22.5
+- Guide list updated (new RestedXP guides).
+
+## 0.22.4
+- The changelog and the description are now in English. Nothing changes in the game.
+
 ## 0.22.3
 - Fix: moving a card in the group window could fail ("attempt to perform arithmetic on global 'GAP'"). The gap between cards was only known further down in the code, but the drop line needed it while dragging.
 

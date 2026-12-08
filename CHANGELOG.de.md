@@ -1,5 +1,11 @@
 # Syncline
 
+## 0.22.5
+- Guide-Liste aktualisiert (neue RestedXP-Guides).
+
+## 0.22.4
+- Changelog und Beschreibung jetzt auf Englisch. Im Spiel ändert sich nichts.
+
 ## 0.22.3
 - Fehler beim Verschieben einer Karte im Gruppenfenster behoben („attempt to perform arithmetic on global 'GAP'“): Der Abstand zwischen den Karten war erst weiter unten im Code bekannt, die Drop-Linie beim Ziehen brauchte ihn aber schon vorher.
 
