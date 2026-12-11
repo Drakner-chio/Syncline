@@ -1,6 +1,6 @@
 # Syncline
 
-## Unreleased
+## 0.22.8
 - Guide list updated (new RestedXP guides).
 
 ## 0.22.7
