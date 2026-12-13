@@ -17,6 +17,9 @@ L.YES = "Switch"
 L.NO = "Not now"
 L.NOT_LEADER = "Only the group leader can send the guide."
 L.NOT_IN_GROUP = "You're not in a group."
+L.RAID_PAUSED = "Syncline pauses in raid groups (/sl raid on: sync in raids too)."
+L.RAID_PAUSE_ON = "In raid groups Syncline now pauses: no guide, no steps, nothing sent."
+L.RAID_PAUSE_OFF = "Syncline now syncs in raid groups too."
 L.NO_GUIDE = "You have no guide loaded."
 L.STATUS_HEAD = "Group guide: |cffffd100%s|r"
 L.STATUS_NONE = "Group guide: none yet"
@@ -109,6 +112,7 @@ L.HELP = {
     "|cffffd100/sl autoshare|r  share them automatically (on/off)",
     "|cffffd100/sl auto|r / |cffffd100ask|r  switch on my own / ask first",
     "|cffffd100/sl on|r / |cffffd100off|r  sync on or off",
+    "|cffffd100/sl raid|r  sync in raid groups too, or pause there (default: pause)",
 }
 L.CMD_SEND, L.CMD_GET, L.CMD_AUTO, L.CMD_ASK, L.CMD_ON, L.CMD_OFF, L.CMD_HELP =
     "send", "get", "auto", "ask", "on", "off", "help"
@@ -137,6 +141,9 @@ if GetLocale() == "deDE" then
     L.NO = "Jetzt nicht"
     L.NOT_LEADER = "Nur der Gruppenleiter kann den Guide schicken."
     L.NOT_IN_GROUP = "Du bist in keiner Gruppe."
+    L.RAID_PAUSED = "Syncline pausiert im Schlachtzug (/sl raid an: auch dort syncen)."
+    L.RAID_PAUSE_ON = "Im Schlachtzug pausiert Syncline jetzt: kein Guide, keine Schritte, nichts wird gesendet."
+    L.RAID_PAUSE_OFF = "Syncline synct jetzt auch im Schlachtzug."
     L.NO_GUIDE = "Du hast keinen Guide geladen."
     L.STATUS_HEAD = "Gruppen-Guide: |cffffd100%s|r"
     L.STATUS_NONE = "Gruppen-Guide: noch keiner"
@@ -229,6 +236,7 @@ if GetLocale() == "deDE" then
         "|cffffd100/sl autoteilen|r  automatisch teilen (an/aus)",
         "|cffffd100/sl auto|r / |cffffd100fragen|r  selbst wechseln / vorher fragen",
         "|cffffd100/sl an|r / |cffffd100aus|r  Sync an oder aus",
+        "|cffffd100/sl raid|r  auch im Schlachtzug syncen oder dort pausieren (Standard: pausieren)",
     }
     L.CMD_SEND, L.CMD_GET, L.CMD_AUTO, L.CMD_ASK, L.CMD_ON, L.CMD_OFF, L.CMD_HELP =
         "senden", "holen", "auto", "fragen", "an", "aus", "hilfe"
@@ -252,6 +260,12 @@ if GetLocale() == "deDE" then
         ["none yet"] = "noch keiner",
         ["no guide loaded"] = "kein Guide geladen",
         ["and %d more, /sl status lists everyone"] = "und %d weitere, /sl status zeigt alle",
+        ["In a raid group Syncline pauses: no guide, no steps, nothing is sent. Leveling with six or more? Switch it on under General in the settings, or /sl raid."] =
+            "Im Schlachtzug pausiert Syncline: kein Guide, keine Schritte, nichts wird gesendet. Levelt ihr zu sechst oder mehr? In den Einstellungen unter Allgemein einschalten, oder /sl raid.",
+        ["Sync in raid groups too"] = "Auch im Schlachtzug syncen",
+        ["Raid groups"] = "Schlachtzüge",
+        ["Off: in a raid (a real raid, a world boss, an event) Syncline pauses and acts as if there were no group. On: for leveling groups of six or more, which the game makes a raid."] =
+            "Aus: Im Schlachtzug (echter Raid, Weltboss, Event) pausiert Syncline und tut so, als gäbe es keine Gruppe. An: für Leveling-Gruppen ab sechs Leuten, die das Spiel zum Schlachtzug macht.",
         ["You're not in a group. As soon as you are, the leader's guide is synced here."] =
             "Du bist in keiner Gruppe. Sobald du in einer bist, wird hier der Guide des Leiters gesynct.",
         ["Send guide again"] = "Guide nochmal senden",

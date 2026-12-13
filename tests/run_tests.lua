@@ -1358,6 +1358,25 @@ do
     check(api.Changed() == nil, "Changed")
 end
 
+-- raid groups: Syncline pauses by default
+do
+    local realRaid = IsInRaid
+    IsInRaid = function() return true end
+    local n = #SENT
+    check(ns.db.raidPause == true, "raid pause is on by default")
+    local snap = ns.Snapshot()
+    check(snap.inGroup == false and snap.raidPaused == true, "in a raid: no group, paused")
+    T.OnMessage("G^2^" .. D2 .. "^" .. EN .. "^06-10 Durotar", "Leader")
+    T.OnMessage("Q^2", "Leader")
+    ns.SetRaidPause(true)
+    check(#SENT == n, "in a raid nothing is sent, messages are ignored")
+    ns.SetRaidPause(false)
+    check(ns.Snapshot().inGroup == true and not ns.Snapshot().raidPaused, "raid pause off: syncs in the raid")
+    ns.SetRaidPause(true)
+    IsInRaid = realRaid
+    check(ns.Snapshot().inGroup == true, "back in a party: syncs again")
+end
+
 -- no game global written (see LoadAddonFile)
 do
     local bad = {}

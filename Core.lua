@@ -52,6 +52,7 @@ local DEFAULTS = {
     questProgress = true,  -- everyone's progress on the step's quests (Progress.lua)
     groupQuestCheck = true,-- group steps: who lacks the quest, who is far (Progress.lua)
     travelCheck = true,    -- hearthstone and flight paths (Travel.lua)
+    raidPause = true,      -- in a raid group Syncline stays quiet (no guide, no steps, nothing sent)
     minimapButton = true,
     minimapAngle = 200,
     locked = false,        -- windows can't be dragged
@@ -152,7 +153,16 @@ local function IsMe(name)
     return Bare(name) == Bare(UnitName("player"))
 end
 
+-- In a raid group (a real raid, a world boss, a big event) the guide has no
+-- business: Syncline then acts as if there were no group. Leveling groups of
+-- six or more are raids too, so it's a setting.
+local function RaidPaused()
+    return db ~= nil and db.raidPause and Yes(IsInRaid) or false
+end
+ns.RaidPaused = RaidPaused
+
 local function GroupChannel()
+    if RaidPaused() then return nil end
     if IsInGroup and LE_PARTY_CATEGORY_INSTANCE and IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
         and not IsInGroup(LE_PARTY_CATEGORY_HOME) then
         return "INSTANCE_CHAT"
@@ -820,7 +830,7 @@ end
 
 -- Member: suggest my guide to the leader
 local function Suggest()
-    if not GroupChannel() then return Print(L.NOT_IN_GROUP) end
+    if not GroupChannel() then return Print(RaidPaused() and L.RAID_PAUSED or L.NOT_IN_GROUP) end
     if IsLeader() then lastSent = nil; return SendGuide(true) end
     local mine = Mine()
     if not mine then return Print(L.NO_GUIDE) end
@@ -959,7 +969,7 @@ end
 
 -- Member: ask the leader to skip my step for the group
 local function RequestSkip()
-    if not GroupChannel() then return Print(L.NOT_IN_GROUP) end
+    if not GroupChannel() then return Print(RaidPaused() and L.RAID_PAUSED or L.NOT_IN_GROUP) end
     if IsLeader() then return SkipWithCheck((MyStep())) end
     local mine = Mine()
     local n, _, line = MyStep()
@@ -1332,6 +1342,7 @@ local function HandleMessage(text, sender)
 end
 
 local function OnMessage(text, sender)
+    if RaidPaused() then return end
     local ok, err = pcall(HandleMessage, text, sender)
     if not ok then
         if debug then Print("|cffff6060%s|r", tostring(err)) end
@@ -1368,7 +1379,8 @@ ns.Core = {
 }
 
 function ns.Snapshot()
-    local snap = { inGroup = GroupChannel() ~= nil, isLeader = IsLeader(), members = {} }
+    local snap = { inGroup = GroupChannel() ~= nil, isLeader = IsLeader(), members = {},
+                   raidPaused = RaidPaused() }
     if not snap.inGroup then
         local mine = Mine()
         snap.mine = mine and GuideLabel(mine)
@@ -1453,7 +1465,7 @@ ns.STATE_TEXT = STATE_TEXT
 
 local function ShowStatus()
     local snap = ns.Snapshot()
-    if not snap.inGroup then return Print(L.NOT_IN_GROUP) end
+    if not snap.inGroup then return Print(RaidPaused() and L.RAID_PAUSED or L.NOT_IN_GROUP) end
     if snap.target then Print(L.STATUS_HEAD, snap.target) else Print(L.STATUS_NONE) end
     for _, m in ipairs(snap.members) do
         local lead = m.lead and (" (" .. L.STATUS_LEADER .. ")") or ""
@@ -1469,7 +1481,7 @@ ns.Actions = {
     Send = function() lastSent = nil; SendGuide(true) end,
     Suggest = function() Suggest() end,
     Get = function()
-        if not GroupChannel() then return Print(L.NOT_IN_GROUP) end
+        if not GroupChannel() then return Print(RaidPaused() and L.RAID_PAUSED or L.NOT_IN_GROUP) end
         if leaderGuide and not IsLeader() then Apply(leaderGuide) end
         AskLeader()
     end,
@@ -1547,6 +1559,11 @@ SlashCmdList.SYNCLINE = function(msg)
         ns.Actions.SetEnabled(true)
     elseif cmd == L.CMD_OFF or cmd == "off" then
         ns.Actions.SetEnabled(false)
+    elseif cmd == "raid" then
+        if rest == L.CMD_ON or rest == "on" then db.raidPause = false
+        elseif rest == L.CMD_OFF or rest == "off" then db.raidPause = true
+        else db.raidPause = not db.raidPause end
+        ns.SetRaidPause(db.raidPause)
     elseif cmd == "debug" then
         debug = not debug; Print("debug " .. (debug and "on" or "off"))
     elseif cmd == "version" then
@@ -1589,6 +1606,13 @@ local function OnGroupChanged()
     end
     wasInGroup = inGroup
     Changed()
+end
+
+-- switching the raid pause: behave as if the group had just changed
+function ns.SetRaidPause(on)
+    db.raidPause = on and true or false
+    Print(db.raidPause and L.RAID_PAUSE_ON or L.RAID_PAUSE_OFF)
+    OnGroupChanged()
 end
 
 frame:SetScript("OnEvent", function(_, event, ...)

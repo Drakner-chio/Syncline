@@ -117,7 +117,7 @@ local function Build()
         function(v) if ns.Share then ns.Share:SetAuto(v) end end)
 
     ry = ry - (30 + 7 * 26 + 8) - 10
-    local gen = T.Card(frame, "General", x2, ry, cw, 30 + 3 * 26 + 30)
+    local gen = T.Card(frame, "General", x2, ry, cw, 30 + 4 * 26 + 30)
     controls[#controls + 1] = T.Switch(gen, "Minimap button", 16, -34,
         function() return ns.db.minimapButton end,
         function(v) ns.db.minimapButton = v; ns.UpdateMinimapButton() end)
@@ -129,14 +129,19 @@ local function Build()
     controls[#controls + 1] = T.Switch(gen, "Experience overview of the group", 16, -86,
         function() return ns.db.xpOverview end,
         function(v) ns.db.xpOverview = v; ns.GroupWindow:Refresh() end)
+    controls[#controls + 1] = T.Switch(gen, "Sync in raid groups too", 16, -112,
+        function() return not ns.db.raidPause end,
+        function(v) ns.SetRaidPause(not v) end)
+    T.Tooltip(controls[#controls], "Raid groups",
+        "Off: in a raid (a real raid, a world boss, an event) Syncline pauses and acts as if there were no group. On: for leveling groups of six or more, which the game makes a raid.")
     local found = T.Text(gen, "", 11, C.faint, true)
-    found:SetPoint("TOPLEFT", 16, -116)
+    found:SetPoint("TOPLEFT", 16, -142)
     controls[#controls + 1] = { Refresh = function()
         local rxp = C_AddOns and C_AddOns.IsAddOnLoaded and C_AddOns.IsAddOnLoaded("RXPGuides")
         found:SetText(L["RestedXP Guides: %s"]:format(rxp and ("|cff5cd97a" .. L["found"] .. "|r")
             or ("|cffdb5c5c" .. L["not found"] .. "|r")))
     end }
-    local rightBottom = -ry + 30 + 3 * 26 + 30
+    local rightBottom = -ry + 30 + 4 * 26 + 30
 
     local hint = T.Text(frame, "", 11, C.faint, true)
     hint:SetText("/sl " .. L.CMD_OPTIONS .. "  ·  /sl " .. L.CMD_HELP .. "  ·  v" .. tostring(ns.VERSION))

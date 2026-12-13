@@ -1053,9 +1053,12 @@ function W:Refresh()
         emptyText:ClearAllPoints()
         emptyText:SetPoint("TOPLEFT", 20, -gh + 4)
         emptyText:SetPoint("RIGHT", -12, 0)
-        emptyText:SetText(L["You're not in a group. As soon as you are, the leader's guide is synced here."])
+        emptyText:SetText(snap.raidPaused
+            and L["In a raid group Syncline pauses: no guide, no steps, nothing is sent. Leveling with six or more? Switch it on under General in the settings, or /sl raid."]
+            or L["You're not in a group. As soon as you are, the leader's guide is synced here."])
         emptyText:Show()
-        gh = gh + 34
+        local th = emptyText:GetStringHeight()
+        gh = gh + math.max(34, (type(th) == "number" and th or 0) + 12)
         guideCard:SetHeight(gh)
     else
         emptyText:Hide()

@@ -1,5 +1,8 @@
 # Syncline
 
+## Unreleased
+- Raid groups: Syncline pauses there – no guide sync, no skips or pulls, nothing is sent – and acts as if there were no group. Levelling with six or more (which the game makes a raid)? Switch on "Sync in raid groups too" in the settings, or /sl raid.
+
 ## 0.22.9
 - Guide list updated (new RestedXP guides).
 

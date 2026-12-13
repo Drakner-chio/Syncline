@@ -64,6 +64,7 @@
 
 - Switch right away or get asked first, let the leader move your step or not – and every helper has its own switch (`/sl options`)
 - Nothing switches in combat – it waits until combat ends
+- **Raids stay raids:** in a raid group Syncline pauses – no guide sync, nothing sent. Levelling with six or more? One switch and it syncs there too
 - **Never miss an update:** when someone in the group has a newer Syncline, you hear about it – with the download link to copy
 - Minimap button, an entry in the minimap's addon menu and key bindings for *skip / request skip* and the group window
 - English and German
