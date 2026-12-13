@@ -1,6 +1,6 @@
 # Syncline
 
-## Unreleased
+## 0.22.10
 - Schlachtzüge: Dort pausiert Syncline – kein Guide-Sync, keine Skips oder „Alle zu mir“, nichts wird gesendet – und tut so, als gäbe es keine Gruppe. Levelt ihr zu sechst oder mehr (dann macht das Spiel einen Schlachtzug daraus)? In den Einstellungen „Auch im Schlachtzug syncen“ einschalten, oder /sl raid.
 
 ## 0.22.9
