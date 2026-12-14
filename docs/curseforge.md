@@ -57,8 +57,11 @@
 
 ### Group overview
 
+![Everyone's level. At a glance.](https://raw.githubusercontent.com/Drakner-chio/syncline/main/docs/images/syncline-9.jpg)
+
 - **Experience:** level, experience, rested XP and the XP of quests ready to turn in for everyone – plus XP per hour and the time to the next level
 - **Slack meter** (leader only): who keeps the group waiting – time spent behind the leader's step, with a ranking, titles and a button to post it in the group chat
+- **Cards from other addons:** Sideline (XP gaps, catching up) and Paceline (splits) show their own cards in the group window; arrange all cards in 1 to 3 columns
 
 ### Your way
 

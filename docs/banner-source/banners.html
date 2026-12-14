@@ -440,6 +440,55 @@ h2 em { font-style: normal; color: var(--acc); }
   </div>
 </div></section>
 
+<!-- 9: group overview – experience, slack meter, cards from other addons -->
+<style>
+.xrow { display:grid; grid-template-columns: 108px 160px 1fr; align-items:center; gap:10px; height:26px; padding:0 14px; font-size:12.5px; white-space:nowrap; }
+.xbar { position:relative; height:14px; background:#1b1d22; border:1px solid #2a2d33; }
+.xbar span { position:absolute; top:0; bottom:0; }
+.xbar em { position:absolute; inset:0; font-style:normal; font-size:10px; color:#dfe6ee; text-align:center; line-height:13px; text-shadow:0 1px 1px #000; }
+.srow { display:grid; grid-template-columns: 18px 1fr auto; gap:8px; height:24px; align-items:center; padding:0 14px; font-size:12.5px; }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+</style>
+<section class="banner" id="b9"><div class="card" style="grid-template-columns: 380px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Syncline</span></div>
+  <div class="left">
+    <div class="pill">Group overview</div>
+    <h2 style="font-size:46px">Everyone's level.<br><em>At a glance.</em></h2>
+    <p class="lead">Experience, rested XP and quests ready to turn in for the whole group, XP per hour and the time to the next level. The leader sees who kept everyone waiting.</p>
+    <p class="foot">Arrange the cards in 1 to 3 columns · Sideline and Paceline add their own cards</p>
+  </div>
+  <div class="right" style="padding: 36px 0 24px 0;">
+    <div class="win" style="width: 680px;">
+      <div class="head"><img src="../../media/icon-400.png"><b>Syncline</b><i>Group</i><span class="view">Full ▾</span><span class="x">×</span></div>
+      <div class="body">
+        <div class="sec"><div class="t">Experience</div>
+          <div class="xrow"><span><span class="c-war">Drakner</span> <span class="f">24</span></span><div class="xbar"><span style="left:0;width:58%;background:var(--acc)"></span><span style="left:58%;width:20%;background:rgba(89,140,255,.35)"></span><span style="left:58%;width:14%;background:rgba(92,217,122,.55)"></span><em>9.1k missing</em></div><span class="m">14.2k/h  ≈ 38m</span></div>
+          <div class="xrow"><span><span class="c-sha">Thrall</span> <span class="f">24</span></span><div class="xbar"><span style="left:0;width:71%;background:var(--acc)"></span><span style="left:71%;width:29%;background:rgba(92,217,122,.55)"></span><em>6.3k missing</em></div><span class="m">15.0k/h  <span class="g">turn in!</span></span></div>
+          <div class="xrow"><span><span class="c-mag">Jaina</span> <span class="f">23</span></span><div class="xbar"><span style="left:0;width:88%;background:var(--acc)"></span><span style="left:88%;width:12%;background:rgba(89,140,255,.35)"></span><em>2.4k missing</em></div><span class="m">12.8k/h  ≈ 11m</span></div>
+          <div class="xrow"><span><span class="c-pri">Anduin</span> <span class="f">24</span></span><div class="xbar"><span style="left:0;width:32%;background:var(--acc)"></span><span style="left:32%;width:9%;background:rgba(92,217,122,.55)"></span><em>14.9k missing</em></div><span class="m">–</span></div>
+        </div>
+        <div class="grid2">
+          <div class="sec"><div class="t">Slack meter</div>
+            <div class="srow"><span class="f">1.</span><span><span class="c-pri">Anduin</span> <span class="f">– Tourist</span></span><span class="w">12:40</span></div>
+            <div class="srow"><span class="f">2.</span><span class="c-mag">Jaina</span><span class="m">3:05</span></div>
+            <div class="srow"><span class="f">3.</span><span class="c-sha">Thrall</span><span class="m">0:48</span></div>
+            <div style="display:flex; gap:6px; padding:6px 14px 0;"><span class="btn" style="flex:0 0 auto">Post</span><span class="btn" style="flex:0 0 auto">Reset</span><span class="f" style="margin-left:auto; font-size:11.5px; align-self:center">Ø 0:24/step</span></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="sec"><div class="t">Sideline</div>
+              <div class="srow" style="grid-template-columns:1fr auto"><span><span class="c-pri">Anduin</span> <span class="m">7.8k XP gap</span></span><span class="m">3 quests to catch up</span></div>
+              <div style="padding:4px 14px 0;"><span class="btn p" style="display:inline-block">Fill the gap for everyone</span></div>
+            </div>
+            <div class="sec"><div class="t">Paceline</div>
+              <div class="srow" style="grid-template-columns:1fr auto"><span><span class="c-war">Drakner</span>  <span class="g">−1:12</span></span><span><span class="c-sha">Thrall</span>  <span class="b">+0:34</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
 </div>
 </body>
 </html>
