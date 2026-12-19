@@ -14,6 +14,7 @@ required-dependencies:
 
 ignore:
   - README.md
+  - CLAUDE.md
   - tests
   - docs
   - .gitignore
