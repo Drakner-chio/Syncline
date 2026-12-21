@@ -1,5 +1,10 @@
 # Syncline
 
+## 0.22.12
+- Die Meldung beim Einloggen sagt jetzt klar, dass /sl hilfe alle Befehle zeigt.
+- Begriffe wie im Spiel: „Erholt“ statt „Ruhe-EP“, „Stufe“ statt „Level“.
+- Kleinere Korrekturen an den Texten.
+
 ## 0.22.11
 - Guide-Liste aktualisiert (neue RestedXP-Guides).
 

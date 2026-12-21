@@ -1,5 +1,10 @@
 # Syncline
 
+## 0.22.12
+- The login message now points to /sl help for the list of commands (/sl alone opens the group window).
+- The tooltip of "Skip step" now says that it skips your own current step.
+- Smaller wording fixes in the German texts.
+
 ## 0.22.11
 - Guide list updated (new RestedXP guides).
 

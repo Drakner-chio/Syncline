@@ -4,7 +4,7 @@ local ADDON, ns = ...
 local L = setmetatable({}, { __index = function(_, k) return k end })
 ns.L = L
 
-L.LOADED = "loaded. The group leader's RestedXP guide is now synced. /sl for help."
+L.LOADED = "loaded. The group leader's RestedXP guide is now synced. /sl help lists all commands."
 L.NO_RXP = "RestedXP Guides is not loaded, Syncline does nothing."
 L.SENT = "Sent guide to the group: %s"
 L.SWITCHED = "%s picked |cffffd100%s|r, guide loaded."
@@ -45,7 +45,7 @@ L.BLOCK_PREREQ_AT = "turn in |cffffd100%s|r first (step %d)"
 L.BLOCK_LEVEL = "needs level %d (you're %d)"
 L.BLOCK_LEVEL_OTHER = "needs level %d"
 L.BLOCK_OVER = "only below level %d: overleveled, RestedXP skips it"
-L.BLOCK_GREY = "|cffffd100%s|r is grey: hardly any experience"
+L.BLOCK_GREY = "|cffffd100%s|r is gray: hardly any experience"
 L.BLOCK_ALREADY = "|cffffd100%s|r is already turned in"
 L.BLOCK_LOGFULL = "quest log full (%d)"
 L.BLOCK_NOTINLOG = "|cffffd100%s|r isn't in the quest log"
@@ -128,13 +128,13 @@ L.TAKE_LATER = "Taking %s's suggestion |cffffd100%s|r after combat."
 L.DECLINED = "%s (leader) stays in the current guide."
 
 if GetLocale() == "deDE" then
-    L.LOADED = "geladen. Der RestedXP-Guide des Gruppenleiters wird jetzt gesynct. /sl hilfe"
+    L.LOADED = "geladen. Der RestedXP-Guide des Gruppenleiters wird jetzt gesynct. /sl hilfe zeigt alle Befehle."
     L.NO_RXP = "RestedXP Guides ist nicht geladen, Syncline macht nichts."
     L.SENT = "Guide an die Gruppe geschickt: %s"
     L.SWITCHED = "%s hat |cffffd100%s|r gewählt, Guide geladen."
     L.SWITCH_LATER = "%s hat |cffffd100%s|r gewählt, wird nach dem Kampf geladen."
     L.MISSING = "%s hat |cffffd100%s|r gewählt, aber den Guide gibt es bei dir nicht (andere Fraktion oder Guide-Paket fehlt)."
-    L.NOT_LOADED = "RestedXP hat |cffffd100%s|r nicht geladen (evtl. nicht für deine Klasse, Fraktion oder dein Level)."
+    L.NOT_LOADED = "RestedXP hat |cffffd100%s|r nicht geladen (evtl. nicht für deine Klasse, Fraktion oder Stufe)."
     L.LEFT_GROUP_GUIDE = "Du bist nicht mehr im Gruppen-Guide. |cffffd100/sl holen|r bringt dich zurück."
     L.ASK = "%s (Gruppenleiter) hat den Guide\n\n%s\n\ngewählt. Wechseln?"
     L.YES = "Wechseln"
@@ -303,8 +303,8 @@ if GetLocale() == "deDE" then
         ["Open settings"] = "Einstellungen öffnen",
         ["Leader's step"] = "Schritt des Leiters",
         ["Skip step"] = "Schritt skippen",
-        ["Skips the leader's current step for everyone who is at it."] =
-            "Überspringt deinen aktuellen Schritt für alle, die gerade bei ihm sind.",
+        ["Skips your current step for everyone who is at it."] =
+            "Überspringt deinen aktuellen Schritt für alle, die gerade dort sind.",
         ["Pull to my step"] = "Alle zu mir",
         ["Everyone in the group guide jumps to your step."] = "Alle im Gruppen-Guide springen zu deinem Schritt.",
         ["Send guide"] = "Guide senden",
@@ -338,7 +338,7 @@ if GetLocale() == "deDE" then
         ["Experience"] = "Erfahrung",
         ["Level"] = "Stufe",
         ["Missing"] = "Fehlt",
-        ["Rested"] = "Ruhe-EP",
+        ["Rested"] = "Erholt",
         ["Ready to turn in"] = "Abgabebereit",
         ["All quests in the log"] = "Alle Quests im Log",
         ["Per hour"] = "Pro Stunde",

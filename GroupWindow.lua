@@ -941,7 +941,7 @@ local function Build()
     emptyText:SetWordWrap(true)
 
     -- leader
-    Button("skip", "Skip step", "Skips the leader's current step for everyone who is at it.",
+    Button("skip", "Skip step", "Skips your current step for everyone who is at it.",
         function() ns.Actions.SkipForGroup() end, true)
     -- skip check in the tooltip
     buttons.skip:HookScript("OnEnter", function(self)
