@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: |cff4fc3f7Syncline|r
+## Category: Foreverline
 ## Notes: Keeps your group in the same RestedXP guide: the group leader picks, everyone follows.
 ## Notes-deDE: Hält die Gruppe im selben RestedXP-Guide: der Gruppenleiter wählt, alle ziehen mit.
 ## Author: Drakner-chio

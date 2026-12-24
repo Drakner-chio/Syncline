@@ -1,5 +1,8 @@
 # Syncline
 
+## 0.22.13
+- The addon now shows up in its own category in the AddOn list, together with the author's other addons.
+
 ## 0.22.12
 - The login message now points to /sl help for the list of commands (/sl alone opens the group window).
 - The tooltip of "Skip step" now says that it skips your own current step.
