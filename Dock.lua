@@ -565,23 +565,46 @@ local function Build()
     dock:Hide()
 end
 
--- what the strip hangs from: the window itself, or with EUI the lowest
--- (highest when it grows upwards) of RestedXP's boxes it glued to the window
+-- RestedXP's timer bars (flight timer and the like). They sit in the
+-- window's footer; with a skin that draws its own window they can end up
+-- right where the strip is.
+function D:TimerBars()
+    local out = {}
+    local rxpf = _G.RXPFrame
+    local bc = rxpf and rxpf.BarContainer
+    local bars = type(bc) == "table" and type(bc.bars) == "table" and bc.bars or nil
+    if not bars then return out end
+    for _, bar in pairs(bars) do
+        local ok, show = pcall(function()
+            if not (bar.IsShown and bar:IsShown()) then return false end
+            local a = bar.GetEffectiveAlpha and Num(bar:GetEffectiveAlpha())
+            return not (a and a <= 0.05)
+        end)
+        if ok and show then out[#out + 1] = bar end
+    end
+    return out
+end
+
+-- what the strip hangs from: the window itself, or the lowest (highest when
+-- it grows upwards) of what hangs out of it: RestedXP's timer bars, and with
+-- EUI the target and item boxes it glues to the window
 local function Holder(a, side)
-    if a ~= D:SkinWindow() then return a end
+    local skin = a == D:SkinWindow()
+    local list = D:TimerBars()
     local db = EUIDB()
-    if db and db.rxpBoxLock == false then return a end   -- boxes placed freely
+    if skin and not (db and db.rxpBoxLock == false) then   -- boxes not placed freely
+        for _, f in ipairs({ _G.RXPTargetFrame, _G.RXPItemFrame }) do
+            if Visible(f) then list[#list + 1] = f end
+        end
+    end
     local best = a
-    for _, f in ipairs({ _G.RXPTargetFrame, _G.RXPItemFrame }) do
-        local alpha = f and f.GetAlpha and f:GetAlpha()
-        if f and f.IsShown and f:IsShown() and not (type(alpha) == "number" and alpha <= 0) then
-            if side == "below" then
-                local b, bb = f.GetBottom and f:GetBottom(), best.GetBottom and best:GetBottom()
-                if type(b) == "number" and type(bb) == "number" and b < bb then best = f end
-            else
-                local t, bt = f.GetTop and f:GetTop(), best.GetTop and best:GetTop()
-                if type(t) == "number" and type(bt) == "number" and t > bt then best = f end
-            end
+    for _, f in ipairs(list) do
+        if side == "below" then
+            local b, bb = f.GetBottom and f:GetBottom(), best.GetBottom and best:GetBottom()
+            if type(b) == "number" and type(bb) == "number" and b < bb - 0.5 then best = f end
+        else
+            local t, bt = f.GetTop and f:GetTop(), best.GetTop and best:GetTop()
+            if type(t) == "number" and type(bt) == "number" and t > bt + 0.5 then best = f end
         end
     end
     return best
@@ -741,7 +764,15 @@ end
 
 -- RestedXP builds its V2 window late and can switch windows: look again now and then
 local ticker
+local hooked
 function D:Start()
+    local rxp = RXP()
+    if not hooked and type(rxp) == "table" and type(rxp.SortTimers) == "function" then
+        hooked = true
+        hooksecurefunc(rxp, "SortTimers", function()
+            if D:Enabled() then C_Timer.After(0, function() D:Refresh() end) end
+        end)
+    end
     if ticker or not C_Timer.NewTicker then return end
     ticker = C_Timer.NewTicker(2, function() if D:Enabled() then D:Refresh() end end)
 end

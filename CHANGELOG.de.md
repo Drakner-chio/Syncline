@@ -1,5 +1,8 @@
 # Syncline
 
+## Unreleased
+- Die Syncline-Leiste überdeckt den Flugtimer von RestedXP nicht mehr: Solange er läuft, rückt die Leiste darunter (bei Skins wie EUI-RestedXP, wo der Timer aus dem Guide-Fenster heraushängt).
+
 ## 0.22.12
 - Die Meldung beim Einloggen sagt jetzt klar, dass /sl hilfe alle Befehle zeigt.
 - Begriffe wie im Spiel: „Erholt“ statt „Ruhe-EP“, „Stufe“ statt „Level“.

@@ -1,5 +1,8 @@
 # Syncline
 
+## Unreleased
+- The Syncline strip no longer overlaps RestedXP's flight timer: while the timer runs, the strip moves below it (with skins like EUI-RestedXP, where the timer hangs out of the guide window).
+
 ## 0.22.13
 - The addon now shows up in its own category in the AddOn list, together with the author's other addons.
 

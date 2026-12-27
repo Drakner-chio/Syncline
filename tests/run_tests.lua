@@ -1224,6 +1224,19 @@ function tgt:GetBottom() return 120 end
 function tgt:GetLeft() return 50 end
 Dk:Refresh()
 check(Dk.frame.holder == tgt, "under RestedXP's target box that EUI glued under its window")
+-- RestedXP's flight timer: a bar out of the window's footer, under the box
+local bar = CreateFrame("Frame"); bar:Show()
+function bar:GetBottom() return 90 end
+function bar:GetLeft() return 50 end
+RXPFrame.BarContainer = { bars = { ["Somewhere"] = bar } }
+Dk:Refresh()
+check(Dk.frame.holder == bar, "under RestedXP's flight timer, not on top of it")
+bar:Hide(); Dk:Refresh()
+check(Dk.frame.holder == tgt, "flight over: back under the box")
+function bar:GetBottom() return 150 end   -- a bar inside the window's footer changes nothing
+bar:Show(); Dk:Refresh()
+check(Dk.frame.holder == tgt, "a timer bar inside the window: no change")
+RXPFrame.BarContainer = nil
 check(Dk.style.eui and Dk.style.font == "Fonts\\EUI.ttf" and math.abs(Dk.style.bg[4] - 0.65) < 0.001, "EllesmereUI look: font, card")
 check(Dk.buttons.skip.accentColor and Dk.buttons.skip.accentColor[3] == 0.3, "buttons in the EUI accent")
 EUIRestedxPCache.rxpFlip = true
